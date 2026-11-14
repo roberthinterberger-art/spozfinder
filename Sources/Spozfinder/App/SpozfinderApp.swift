@@ -1,0 +1,42 @@
+import SwiftUI
+
+@main
+struct SpozfinderApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @ViewState private var app = AppState()
+
+    var body: some Scene {
+        Window("Spozfinder", id: "main") {
+            MainWindow()
+                .environment(app)
+                .frame(minWidth: 900, minHeight: 560)
+        }
+        .defaultSize(width: 1500, height: 900)
+        .windowToolbarStyle(.unified)
+        .commands { AppCommands(app: app) }
+
+        Window("Spozfinder-Hilfe", id: "help") {
+            HelpView()
+        }
+        .defaultSize(width: 980, height: 700)
+
+        Window("Über Spozfinder", id: "about") {
+            AboutView()
+        }
+        .windowResizability(.contentSize)
+        .windowStyle(.hiddenTitleBar)
+
+        Settings {
+            SettingsView()
+                .environment(app)
+        }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}

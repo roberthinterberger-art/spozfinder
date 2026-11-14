@@ -1,0 +1,61 @@
+# Spozfinder 🐦
+
+Ein Dateimanager für macOS nach dem Vorbild von Path Finder. Native SwiftUI/AppKit-App, macOS 14+.
+
+## Bauen & Starten
+
+```bash
+./scripts/build_app.sh          # erzeugt build/Spozfinder.app
+open build/Spozfinder.app       # oder nach /Programme ziehen
+```
+
+Es werden nur die Command Line Tools gebraucht, kein Xcode.
+Hinweis: Die CLT enthalten kein SwiftUI-Makro-Plugin. Deshalb steht im Code **`@ViewState`** statt `@State` (siehe `Core/StateCompat.swift`).
+
+**Icon:** Die Vorlage liegt in `icon/spozfinder.png`. Nach einer Änderung neu erzeugen:
+```bash
+swift scripts/make_icon.swift icon/spozfinder.png /tmp/AppIcon.iconset Resources/AppIcon.png
+iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
+```
+Das Skript macht den weißen Hintergrund transparent und setzt das Icon ins macOS-Raster.
+
+## Funktionen
+
+| Bereich | Was es kann |
+|---|---|
+| Browser | Zwei Fensterhälften, Tabs, Liste/Symbole/Spalten, Pfadleiste (klick- und editierbar), Verlauf, Filter, unsichtbare Dateien, Ordner zuerst, Auto-Refresh |
+| Seitenleiste | Favoriten, Lesezeichen (Ordner hineinziehen), Geräte mit Auswerfen, zuletzt besucht |
+| Dateioperationen | Kopieren/Bewegen im Hintergrund mit Fortschritt, Konflikt-Dialog, Undo, Duplizieren, ZIP packen/entpacken, Drag & Drop, ⌘C/⌘X/⌘V |
+| Drop Stack | Ablage zum Sammeln von Dateien, danach gesammelt kopieren/bewegen |
+| Inspector | Quick-Look-Vorschau, Infos, Rechte (rwx), Tags, EXIF/Medien/PDF-Infos, MD5/SHA-Prüfsummen |
+| Quick Look | Leertaste |
+| Speicheranalyse | Treemap + Liste, hineinzoomen, löschen |
+| Suche | Name (Wildcard/Regex), Inhalt, Spotlight, Filter |
+| Stapel-Umbenennen | Verkettbare Regeln mit Live-Vorschau und Konfliktprüfung |
+| Duplikate | Größe → Teil-Hash → SHA-256, automatisch markieren |
+| Vergleichen | Ordner-Sync und Text-Diff nebeneinander |
+| Terminal | Echtes eingebettetes Terminal (PTY), synchron zum Ordner |
+| Git | Branch, ahead/behind, Datei-Status-Badges |
+| Texteditor | Zeilennummern, Suchen, Encoding-Erkennung |
+| Befehlspalette | ⌘K: unscharfe Suche über alle Befehle, Pfade, Dateien |
+| Hilfe & Über | ⌘? öffnet die Hilfe mit allen Funktionen und Tastenkürzeln; „Über Spozfinder“ im App-Menü (Angaben in `UI/AboutView.swift` → `AppInfo`) |
+
+## Wichtige Tastenkürzel
+
+⌘K Befehlspalette · ⌘T Tab · ⌥Tab Seite wechseln · F5/F6 in anderes Fenster kopieren/bewegen ·
+⌘1/2/3 Ansicht · ⇧⌘. Unsichtbare · ⇧⌘G Gehe zu · ⌘↑ Hoch · ⌘↓ Öffnen · ↩ Umbenennen ·
+⌘⌫ Papierkorb · ⌘D Duplizieren · ⌘F Suchen · ⌘J Terminal · ⌥⌘S Drop Stack · ⌥⌘I Inspector · Leertaste Quick Look
+
+## Aufbau
+
+```
+Sources/Spozfinder/
+  App/        Einstieg + Menüs
+  Core/       AppState (alle Aktionen), TabState/PaneState, FileItem, Lesezeichen
+  UI/         Hauptfenster, Seitenleiste, Pane, Liste, Symbole, Kontextmenü
+  Features/
+    FileOps/    Vorgangs-Warteschlange, Zwischenablage, Drop Stack
+    Inspector/  Inspector, Quick Look, Ordnergrößen, Speicheranalyse, Spaltenansicht
+    Search/     Suche, Stapel-Umbenennen, Duplikate
+    DevTools/   Git, Terminal, Vergleich, Editor, Befehlspalette
+```

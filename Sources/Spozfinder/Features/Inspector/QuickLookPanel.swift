@@ -1,0 +1,106 @@
+import AppKit
+import Quartz
+
+/// Steuert das systemweite Quick-Look-Panel.
+/// Wird als Responder hinter das Hauptfenster gehängt, damit das Panel uns als Controller findet.
+final class QuickLookPanel: NSResponder, QLPreviewPanelDataSource, QLPreviewPanelDelegate {
+    static let shared = QuickLookPanel()
+
+    private var urls: [URL] = []
+    private weak var hostWindow: NSWindow?
+
+    override init() { super.init() }
+    required init?(coder: NSCoder) { fatalError("init(coder:) nicht unterstützt") }
+
+    var isVisible: Bool {
+        QLPreviewPanel.sharedPreviewPanelExists() && (QLPreviewPanel.shared()?.isVisible ?? false)
+    }
+
+    func toggle(urls: [URL]) {
+        if isVisible {
+            QLPreviewPanel.shared()?.orderOut(nil)
+            return
+        }
+        show(urls: urls)
+    }
+
+    func show(urls: [URL], index: Int = 0) {
+        guard !urls.isEmpty else { NSSound.beep(); return }
+        self.urls = urls
+        installInResponderChain()
+        guard let panel = QLPreviewPanel.shared() else { return }
+        panel.updateController()
+        if panel.dataSource !== self { panel.dataSource = self }
+        if panel.delegate !== self { panel.delegate = self }
+        panel.reloadData()
+        panel.currentPreviewItemIndex = min(max(index, 0), urls.count - 1)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
+    /// Aktualisiert die Inhalte, falls das Panel offen ist (z. B. bei Auswahlwechsel).
+    func update(urls: [URL]) {
+        guard isVisible, !urls.isEmpty, urls != self.urls else { return }
+        self.urls = urls
+        QLPreviewPanel.shared()?.reloadData()
+    }
+
+    private func installInResponderChain() {
+        guard let window = NSApp.keyWindow ?? NSApp.mainWindow,
+              !(window is QLPreviewPanel) else { return }
+        if hostWindow !== window {
+            // Aus altem Fenster entfernen
+            if let old = hostWindow, old.nextResponder === self { old.nextResponder = self.nextResponder }
+            self.nextResponder = window.nextResponder
+            window.nextResponder = self
+            hostWindow = window
+        } else if window.nextResponder !== self {
+            self.nextResponder = window.nextResponder
+            window.nextResponder = self
+        }
+    }
+
+    // MARK: QLPreviewPanelController (informelles Protokoll)
+
+    override func acceptsPreviewPanelControl(_ panel: QLPreviewPanel!) -> Bool { true }
+
+    override func beginPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        panel.dataSource = self
+        panel.delegate = self
+    }
+
+    override func endPreviewPanelControl(_ panel: QLPreviewPanel!) {
+        panel.dataSource = nil
+        panel.delegate = nil
+    }
+
+    // MARK: DataSource
+
+    func numberOfPreviewItems(in panel: QLPreviewPanel!) -> Int { urls.count }
+
+    func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> (any QLPreviewItem)! {
+        guard urls.indices.contains(index) else { return nil }
+        return urls[index] as NSURL
+    }
+
+    // MARK: Delegate
+
+    func previewPanel(_ panel: QLPreviewPanel!, handle event: NSEvent!) -> Bool {
+        guard let event, event.type == .keyDown else { return false }
+        switch event.keyCode {
+        case 49: // Leertaste
+            panel.orderOut(nil)
+            return true
+        case 123, 126: // links, hoch
+            if panel.currentPreviewItemIndex > 0 { panel.currentPreviewItemIndex -= 1 }
+            return true
+        case 124, 125: // rechts, runter
+            if panel.currentPreviewItemIndex < urls.count - 1 { panel.currentPreviewItemIndex += 1 }
+            return true
+        case 53: // Esc
+            panel.orderOut(nil)
+            return true
+        default:
+            return false
+        }
+    }
+}
