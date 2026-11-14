@@ -5,6 +5,13 @@ struct SpozfinderApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @ViewState private var app = AppState()
 
+    init() {
+        // Kommandozeilen-Modus: Finder-Favoriten übernehmen und beenden
+        if CommandLine.arguments.contains("--sync-favorites") {
+            exit(FinderFavorites.syncFromCommandLine())
+        }
+    }
+
     var body: some Scene {
         Window("Spozfinder", id: "main") {
             MainWindow()

@@ -19,6 +19,14 @@ iconutil -c icns /tmp/AppIcon.iconset -o Resources/AppIcon.icns
 ```
 Das Skript macht den weißen Hintergrund transparent und setzt das Icon ins macOS-Raster.
 
+## Finder-Favoriten übernehmen
+
+macOS verbietet einer normal gestarteten App, die Finder-Favoriten zu lesen. Spozfinder nutzt daher eine gespeicherte Kopie. Nach Änderungen im Finder:
+```bash
+./scripts/sync_favorites.sh      # danach Spozfinder neu starten
+```
+Alternativ: Spozfinder den *Festplattenvollzugriff* erlauben, dann wird automatisch abgeglichen.
+
 ## Funktionen
 
 | Bereich | Was es kann |

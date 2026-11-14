@@ -13,7 +13,52 @@ enum FinderFavorites {
     /// nicht direkt nach dem ersten Zeichnen umgebaut wird.
     static let initial: [Item]? = load()
 
+    /// Gespeicherte Kopie der Finder-Favoriten (Pfade). Nötig, weil macOS einer normal
+    /// gestarteten App das Lesen der Finder-Datei verweigert (Datenschutz). Die Kopie wird per
+    /// `Spozfinder --sync-favorites` aus dem Terminal erzeugt (das Terminal darf die Datei lesen).
+    static let snapshotKey = "finderFavoritesSnapshot"
+
+    /// Live lesen, wenn erlaubt (und dann Kopie aktualisieren) – sonst gespeicherte Kopie.
     static func load() -> [Item]? {
+        if let live = loadLive() {
+            saveSnapshot(live)
+            return live
+        }
+        return loadSnapshot()
+    }
+
+    static func saveSnapshot(_ items: [Item]) {
+        UserDefaults.standard.set(items.map(\.url.path), forKey: snapshotKey)
+    }
+
+    static func loadSnapshot() -> [Item]? {
+        guard let paths = UserDefaults.standard.stringArray(forKey: snapshotKey) else { return nil }
+        return paths.map { URL(fileURLWithPath: $0) }
+            .filter { FileManager.default.fileExists(atPath: $0.path) }
+            .map { item(for: $0) }
+    }
+
+    static func item(for url: URL) -> Item {
+        let std = url.standardizedFileURL
+        return Item(name: displayName(std), icon: icon(for: std), url: std)
+    }
+
+    /// Kommandozeile: `Spozfinder --sync-favorites` – liest die Finder-Favoriten und speichert sie.
+    /// Gibt den Exit-Code zurück.
+    static func syncFromCommandLine() -> Int32 {
+        guard let live = loadLive() else {
+            print("Fehler: Die Finder-Favoriten konnten nicht gelesen werden (keine Berechtigung?).")
+            print("Bitte aus dem Terminal starten oder dem Terminal den Festplattenvollzugriff erlauben.")
+            return 1
+        }
+        saveSnapshot(live)
+        UserDefaults.standard.synchronize()
+        print("\(live.count) Finder-Favoriten in Spozfinder übernommen:")
+        for i in live { print("  • \(i.name)") }
+        return 0
+    }
+
+    static func loadLive() -> [Item]? {
         let dir = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent("Library/Application Support/com.apple.sharedfilelist")
         // Neueste Formatversion zuerst
@@ -40,8 +85,7 @@ enum FinderFavorites {
             guard let url = try? URL(resolvingBookmarkData: bookmark, options: [.withoutUI, .withoutMounting],
                                      relativeTo: nil, bookmarkDataIsStale: &stale),
                   FileManager.default.fileExists(atPath: url.path) else { continue }
-            let std = url.standardizedFileURL
-            result.append(Item(name: displayName(std), icon: icon(for: std), url: std))
+            result.append(item(for: url))
         }
         return result
     }

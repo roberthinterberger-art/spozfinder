@@ -227,13 +227,18 @@ enum HelpContent {
 
         HelpTopic(id: "sidebar", title: "Seitenleiste & Favoriten", icon: "sidebar.left", blocks: [
             .bullets([
-                "**Favoriten:** genau dieselben wie in deiner Finder-Seitenleiste, in gleicher Reihenfolge. Änderungen im Finder werden automatisch übernommen, sobald du zu Spozfinder zurückkehrst.",
+                "**Favoriten:** dieselben wie in deiner Finder-Seitenleiste, in gleicher Reihenfolge (siehe unten: *Favoriten abgleichen*).",
                 "**Orte:** iCloud Drive und Papierkorb.",
                 "**Lesezeichen:** eigene Lesezeichen von Spozfinder – Ordner einfach hineinziehen. Reihenfolge per Ziehen ändern, Rechtsklick → Entfernen.",
                 "**Geräte:** interne und externe Laufwerke, mit Auswerfen-Knopf.",
                 "**Zuletzt besucht:** die letzten Ordner.",
             ]),
             .text("Dateien auf einen Eintrag der Seitenleiste ziehen legt sie dort ab. Rechtsklick bietet *In neuem Tab* und *Im anderen Fenster öffnen*."),
+            .heading("Favoriten abgleichen"),
+            .text("Aus Datenschutzgründen darf eine normal gestartete App die Finder-Favoriten nicht lesen. Spozfinder verwendet deshalb eine gespeicherte Kopie. Nach Änderungen im Finder im **Terminal** ausführen:"),
+            .text("`/Applications/Spozfinder.app/Contents/MacOS/Spozfinder --sync-favorites`"),
+            .text("(bzw. den Pfad, unter dem Spozfinder liegt) – danach Spozfinder neu starten."),
+            .tip("Alternativ Spozfinder unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* erlauben – dann werden Änderungen automatisch übernommen."),
         ]),
 
         HelpTopic(id: "files", title: "Dateien bearbeiten", icon: "doc.badge.gearshape", blocks: [
@@ -503,7 +508,7 @@ enum HelpContent {
             .heading("App lässt sich nicht öffnen"),
             .text("Beim ersten Start: Rechtsklick auf Spozfinder → **Öffnen** → **Öffnen**."),
             .heading("Favoriten stimmen nicht"),
-            .text("Die Favoriten kommen aus dem Finder. Wechsle kurz zu einer anderen App und zurück – dann liest Spozfinder sie neu ein. Ausgeblendete Favoriten und Ordner auf nicht angeschlossenen Laufwerken werden nicht angezeigt."),
+            .text("Die Favoriten sind eine Kopie aus dem Finder. Nach Änderungen im Finder im Terminal `Spozfinder --sync-favorites` ausführen (siehe *Seitenleiste & Favoriten*) und Spozfinder neu starten. Ausgeblendete Favoriten und Ordner auf nicht angeschlossenen Laufwerken werden nicht angezeigt."),
             .heading("Etwas versehentlich gelöscht?"),
             .text("Spozfinder löscht nie endgültig – alles landet im **Papierkorb** (Seitenleiste → Orte → Papierkorb). Oder *Rückgängig* im Panel Vorgänge."),
         ]),
