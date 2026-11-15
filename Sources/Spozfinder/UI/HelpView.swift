@@ -256,6 +256,7 @@ enum HelpContent {
                 "**Im Texteditor bearbeiten** – Textdateien direkt in Spozfinder.",
                 "**Komprimieren** (ZIP) und **Entpacken** (zip, tar, gz, bz2, xz).",
                 "**Pfad kopieren**, **Im Finder zeigen**, **Terminal hier öffnen**.",
+                "**Claude Code im Terminal** (bei Ordnern) – öffnet Terminal.app im Ordner und startet dort `claude`.",
                 "**Zum Drop Stack hinzufügen**, **Tags**, **Vergleichen** (bei zwei Objekten).",
             ]),
             .text("Rechtsklick auf eine freie Fläche bietet: Neuer Ordner, Neue Datei, Einsetzen, Hier suchen, Speicherplatz-Analyse und mehr."),

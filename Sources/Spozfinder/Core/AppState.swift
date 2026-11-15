@@ -190,6 +190,36 @@ final class AppState {
         NSWorkspace.shared.open([dir], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
     }
 
+    /// Öffnet Terminal.app im Ordner und startet dort Claude Code (`claude`).
+    /// Läuft über ein temporäres .command-Skript – so braucht Spozfinder keine Automations-Erlaubnis.
+    /// Nach dem Beenden von Claude bleibt eine normale Shell im Ordner offen.
+    func openClaudeCode(at dir: URL) {
+        let quoted = "'" + dir.path.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        let script = """
+        #!/bin/bash
+        export PATH="$HOME/.local/bin:$HOME/.claude/local:/opt/homebrew/bin:/usr/local/bin:$PATH"
+        cd \(quoted) || exit 1
+        clear
+        if command -v claude >/dev/null 2>&1; then
+          claude
+        else
+          echo "Claude Code (Befehl „claude“) wurde nicht gefunden."
+        fi
+        rm -f "$0"
+        exec "${SHELL:-/bin/zsh}" -l
+        """
+        let file = FileManager.default.temporaryDirectory
+            .appendingPathComponent("Claude Code – \(dir.lastPathComponent)-\(UUID().uuidString.prefix(6)).command")
+        do {
+            try script.write(to: file, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+            let terminal = URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")
+            NSWorkspace.shared.open([file], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
+        } catch {
+            NSSound.beep()
+        }
+    }
+
     func quickLook() { QuickLookPanel.shared.toggle(urls: selectedURLs) }
 
     func setTag(_ tag: String, on urls: [URL]) {
@@ -225,6 +255,7 @@ final class AppState {
             .init(id: "compare", title: "Vergleichen", icon: "rectangle.split.2x1") { self.compare() },
             .init(id: "terminal", title: "Terminal ein/aus", icon: "terminal", shortcut: "⌘J") { self.toggleBottom(.terminal) },
             .init(id: "terminalApp", title: "In Terminal.app öffnen", icon: "apple.terminal") { self.openTerminalApp(at: self.activeDirectory) },
+            .init(id: "claudeCode", title: "Claude Code im Terminal", icon: "sparkles") { self.openClaudeCode(at: self.activeDirectory) },
             .init(id: "dropStack", title: "Drop Stack ein/aus", icon: "tray.full", shortcut: "⌥⌘S") { self.toggleBottom(.dropStack) },
             .init(id: "ops", title: "Vorgänge anzeigen", icon: "arrow.triangle.2.circlepath") { self.toggleBottom(.operations) },
             .init(id: "hidden", title: "Unsichtbare Dateien ein/aus", icon: "eye", shortcut: "⇧⌘.") { self.activeTab.showHidden.toggle() },

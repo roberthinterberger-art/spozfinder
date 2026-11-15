@@ -21,6 +21,7 @@ struct FileContextMenu: View {
         Divider()
         Button("Terminal hier") { app.bottomPanel = .terminal }
         Button("In Terminal.app öffnen") { app.openTerminalApp(at: tab.url) }
+        Button("Claude Code im Terminal") { app.openClaudeCode(at: tab.url) }
         Button("Hier suchen …") { app.sheet = .search(tab.url) }
         Button("Speicherplatz-Analyse …") { app.sheet = .diskUsage(tab.url) }
         Button("Duplikate finden …") { app.sheet = .duplicates(tab.url) }
@@ -78,6 +79,7 @@ struct FileContextMenu: View {
         Button("Im Finder zeigen") { app.revealInFinder(urls) }
         if let u = single, folder {
             Button("Terminal hier öffnen") { app.openTerminalApp(at: u) }
+            Button("Claude Code im Terminal") { app.openClaudeCode(at: u) }
             Button("Speicherplatz-Analyse …") { app.sheet = .diskUsage(u) }
             Button("Lesezeichen hinzufügen") { app.bookmarks.add(u) }
         }
