@@ -238,7 +238,7 @@ enum HelpContent {
             .text("Aus Datenschutzgründen darf eine normal gestartete App die Finder-Favoriten nicht lesen. Spozfinder verwendet deshalb eine gespeicherte Kopie. Nach Änderungen im Finder im **Terminal** ausführen:"),
             .text("`/Applications/Spozfinder.app/Contents/MacOS/Spozfinder --sync-favorites`"),
             .text("(bzw. den Pfad, unter dem Spozfinder liegt) – danach Spozfinder neu starten."),
-            .tip("Alternativ Spozfinder unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* erlauben – dann werden Änderungen automatisch übernommen."),
+            .tip("Alternativ Spozfinder unter *Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff* erlauben – und unter *Einstellungen (⌘,) → Finder-Favoriten direkt lesen* einschalten – dann werden Änderungen automatisch übernommen."),
         ]),
 
         HelpTopic(id: "files", title: "Dateien bearbeiten", icon: "doc.badge.gearshape", blocks: [

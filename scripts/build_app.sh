@@ -31,5 +31,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
-codesign --force --deep -s - "$APP" >/dev/null 2>&1 || true
+# Feste Signatur (scripts/setup_signing.sh), damit macOS-Erlaubnisse nach neuem Bauen erhalten bleiben.
+SIGN_ID="Spozfinder Signatur"
+if security find-identity -p codesigning 2>/dev/null | grep -q "$SIGN_ID"; then
+  codesign --force --deep -s "$SIGN_ID" "$APP"
+else
+  echo "Hinweis: Ohne Zertifikat wird nur behelfsmäßig signiert – Erlaubnisse gehen bei jedem Bauen verloren."
+  echo "         Einmalig ausführen: ./scripts/setup_signing.sh"
+  codesign --force --deep -s - "$APP" >/dev/null 2>&1 || true
+fi
 echo "Fertig: $(pwd)/$APP"

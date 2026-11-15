@@ -18,11 +18,20 @@ enum FinderFavorites {
     /// `Spozfinder --sync-favorites` aus dem Terminal erzeugt (das Terminal darf die Datei lesen).
     static let snapshotKey = "finderFavoritesSnapshot"
 
-    /// Live lesen, wenn erlaubt (und dann Kopie aktualisieren) – sonst gespeicherte Kopie.
+    /// Einstellung: Finder-Datei direkt lesen (nur sinnvoll mit Festplattenvollzugriff).
+    /// Standard aus – jeder blockierte Versuch löst sonst die macOS-Meldung „Datenzugriff blockiert“ aus.
+    static let liveReadKey = "readFinderFavoritesLive"
+
+    /// Live lesen, wenn eingeschaltet und erlaubt (dann Kopie aktualisieren) – sonst gespeicherte Kopie.
+    /// Schlägt das Live-Lesen fehl, wird die Einstellung wieder ausgeschaltet, damit macOS
+    /// nicht bei jedem Aktivieren der App erneut warnt.
     static func load() -> [Item]? {
-        if let live = loadLive() {
-            saveSnapshot(live)
-            return live
+        if UserDefaults.standard.bool(forKey: liveReadKey) {
+            if let live = loadLive() {
+                saveSnapshot(live)
+                return live
+            }
+            UserDefaults.standard.set(false, forKey: liveReadKey)
         }
         return loadSnapshot()
     }

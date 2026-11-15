@@ -25,7 +25,11 @@ macOS verbietet einer normal gestarteten App, die Finder-Favoriten zu lesen. Spo
 ```bash
 ./scripts/sync_favorites.sh      # danach Spozfinder neu starten
 ```
-Alternativ: Spozfinder den *Festplattenvollzugriff* erlauben, dann wird automatisch abgeglichen.
+Alternativ: Spozfinder den *Festplattenvollzugriff* erlauben und in den Einstellungen „Finder-Favoriten direkt lesen“ einschalten, dann wird automatisch abgeglichen.
+
+## Signatur
+
+Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spozfinder Signatur“ im Schlüsselbund an. `build_app.sh` signiert damit, sodass macOS-Erlaubnisse auch nach neuem Bauen gültig bleiben.
 
 ## Funktionen
 
