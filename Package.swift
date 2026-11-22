@@ -8,6 +8,10 @@ let package = Package(
         .executableTarget(
             name: "Spozfinder",
             path: "Sources/Spozfinder"
-        )
+        ),
+        .executableTarget(
+            name: "Spozfont",
+            path: "Sources/Spozfont"
+        ),
     ]
 )

@@ -2,7 +2,7 @@
 # Baut Spozfinder.app (Release) nach ./build/Spozfinder.app
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release
+swift build -c release --product Spozfinder
 APP=build/Spozfinder.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
