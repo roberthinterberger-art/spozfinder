@@ -148,7 +148,7 @@ enum HelpContent {
         ("Grundlagen", ["start", "window", "views", "navigation", "sidebar"]),
         ("Dateien", ["files", "copymove", "dropstack", "tags", "undo"]),
         ("Informationen", ["inspector", "quicklook", "diskusage"]),
-        ("Werkzeuge", ["search", "rename", "duplicates", "compare", "terminal", "git", "editor", "palette"]),
+        ("Werkzeuge", ["search", "rename", "duplicates", "compare", "terminal", "claude", "git", "editor", "palette"]),
         ("Referenz", ["shortcuts", "settings", "troubleshooting"]),
     ]
 
@@ -245,7 +245,8 @@ enum HelpContent {
             .shortcuts([
                 HelpShortcut(keys: "⇧⌘N", action: "Neuer Ordner"),
                 HelpShortcut(keys: "⌥⌘N", action: "Neue (leere) Datei"),
-                HelpShortcut(keys: "↩", action: "Umbenennen (eine Datei)"),
+                HelpShortcut(keys: "↩", action: "Umbenennen direkt in der Zeile (eine Datei)"),
+                HelpShortcut(keys: "Klick … Klick", action: "Ausgewählten Namen nochmal anklicken, kurz warten → umbenennen (Esc bricht ab)"),
                 HelpShortcut(keys: "⇧⌘↩", action: "Umbenennen – bei mehreren: Stapel-Umbenennen"),
                 HelpShortcut(keys: "⌘D", action: "Duplizieren („Name Kopie“)"),
                 HelpShortcut(keys: "⌘⌫", action: "In den Papierkorb"),
@@ -411,6 +412,23 @@ enum HelpContent {
             .tip("Vollbild-Programme wie `vim` oder `top` laufen nur eingeschränkt – dafür *In Terminal.app öffnen* verwenden."),
         ]),
 
+        HelpTopic(id: "claude", title: "Claude Code", icon: "sparkles", blocks: [
+            .text("Startet **Claude Code** direkt in einem Ordner – ohne den Ordner erst ins Terminal zu ziehen und `claude` einzutippen."),
+            .heading("So geht’s"),
+            .bullets([
+                "**Rechtsklick auf einen Ordner** → **Claude Code im Terminal**: startet Claude in diesem Ordner.",
+                "**Rechtsklick auf eine freie Fläche** → **Claude Code im Terminal**: startet Claude im gerade geöffneten Ordner.",
+                "Oder über die **Befehlspalette** (⌘K): *Claude Code im Terminal*.",
+            ]),
+            .heading("Was passiert"),
+            .bullets([
+                "**Terminal.app** öffnet ein neues Fenster, wechselt in den Ordner und startet `claude`.",
+                "Beendest du Claude (z. B. mit `/exit`), bleibt das Fenster offen – du bist weiter im Ordner und kannst normal weiterarbeiten.",
+                "Ordnernamen mit Leerzeichen oder Sonderzeichen sind kein Problem.",
+            ]),
+            .tip("Voraussetzung: Claude Code ist installiert (Befehl `claude`). Wird er nicht gefunden, zeigt das Terminal einen Hinweis."),
+        ]),
+
         HelpTopic(id: "git", title: "Git", icon: "arrow.triangle.branch", blocks: [
             .text("Liegt ein Ordner in einem Git-Repository, zeigt Spozfinder automatisch:"),
             .bullets([
@@ -500,6 +518,7 @@ enum HelpContent {
                 "**Ordner zuerst** sortieren.",
                 "**Ordnergrößen** in der Liste berechnen (kann bei großen Ordnern etwas dauern).",
                 "**Shell** für das Terminal (Standard: `/bin/zsh`).",
+                "**Finder-Favoriten direkt lesen** – übernimmt Änderungen an den Finder-Favoriten automatisch (braucht *Festplattenvollzugriff*).",
             ]),
         ]),
 
@@ -509,7 +528,11 @@ enum HelpContent {
             .heading("App lässt sich nicht öffnen"),
             .text("Beim ersten Start: Rechtsklick auf Spozfinder → **Öffnen** → **Öffnen**."),
             .heading("Favoriten stimmen nicht"),
-            .text("Die Favoriten sind eine Kopie aus dem Finder. Nach Änderungen im Finder im Terminal `Spozfinder --sync-favorites` ausführen (siehe *Seitenleiste & Favoriten*) und Spozfinder neu starten. Ausgeblendete Favoriten und Ordner auf nicht angeschlossenen Laufwerken werden nicht angezeigt."),
+            .text("Mit *Festplattenvollzugriff* und eingeschalteter Einstellung **Finder-Favoriten direkt lesen** gleicht Spozfinder automatisch ab. Sonst sind die Favoriten eine Kopie: nach Änderungen im Finder im Terminal `Spozfinder --sync-favorites` ausführen (siehe *Seitenleiste & Favoriten*) und Spozfinder neu starten. Ausgeblendete Favoriten und Ordner auf nicht angeschlossenen Laufwerken werden nicht angezeigt."),
+            .heading("Meldung „Datenzugriff blockiert“"),
+            .text("Kommt, wenn Spozfinder die Finder-Favoriten lesen will, aber keinen *Festplattenvollzugriff* hat. Entweder Spozfinder den Festplattenvollzugriff erlauben oder in den Einstellungen **Finder-Favoriten direkt lesen** ausschalten."),
+            .heading("Claude Code startet nicht"),
+            .text("Prüfen, ob Claude Code installiert ist: im Terminal `claude --version` eingeben. Fragt Claude nach einer Anmeldung, einmal `claude auth login` ausführen."),
             .heading("Etwas versehentlich gelöscht?"),
             .text("Spozfinder löscht nie endgültig – alles landet im **Papierkorb** (Seitenleiste → Orte → Papierkorb). Oder *Rückgängig* im Panel Vorgänge."),
         ]),

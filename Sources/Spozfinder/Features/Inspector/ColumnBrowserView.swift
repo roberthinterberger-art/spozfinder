@@ -98,11 +98,32 @@ struct ColumnBrowserView: View {
         @Bindable var column = column
         List(selection: $column.selection) {
             ForEach(column.items) { item in
-                ColumnRow(item: item,
-                          git: tab.gitInfo?.states[item.url],
-                          dimmed: app.clipboard.cutURLs.contains(item.url) || item.isHidden)
+                Group {
+                    if tab.renamingURL == item.url {
+                        HStack(spacing: 6) {
+                            Image(nsImage: IconCache.shared.icon(for: item.url))
+                                .resizable().frame(width: 16, height: 16)
+                            InlineRenameField(url: item.url, isFolder: item.isFolder) { name in
+                                if let new = app.commitInlineRename(item.url, to: name, in: tab) {
+                                    column.selection = [new]
+                                }
+                            } onCancel: {
+                                tab.renamingURL = nil
+                            }
+                        }
+                    } else {
+                        ColumnRow(item: item,
+                                  git: tab.gitInfo?.states[item.url],
+                                  dimmed: app.clipboard.cutURLs.contains(item.url) || item.isHidden,
+                                  isSoleSelection: { [weak column] in column?.selection == [item.url] },
+                                  beginRename: { [weak tab] in
+                                      app.activeSide = side
+                                      tab?.renamingURL = item.url
+                                  })
+                    }
+                }
                     .tag(item.url)
-                    .itemProvider { NSItemProvider(object: item.url as NSURL) }
+                    .itemProvider { FileDrag.provider(item.url) }
                     .dropDestination(for: URL.self) { urls, _ in
                         app.handleDrop(urls, into: item.isFolder ? item.url : column.url)
                     }
@@ -118,9 +139,10 @@ struct ColumnBrowserView: View {
         }
         .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: column.url) }
         .onChange(of: column.selection) { selectionChanged(at: index) }
-        .onKeyPress(.leftArrow) { moveLeft(from: index) }
-        .onKeyPress(.rightArrow) { moveRight(from: index) }
+        .onKeyPress(.leftArrow) { tab.renamingURL != nil ? .ignored : moveLeft(from: index) }
+        .onKeyPress(.rightArrow) { tab.renamingURL != nil ? .ignored : moveRight(from: index) }
         .onKeyPress(.space) {
+            if tab.renamingURL != nil { return .ignored }
             QuickLookPanel.shared.toggle(urls: Array(column.selection))
             return .handled
         }
@@ -135,7 +157,7 @@ struct ColumnBrowserView: View {
             return urls.map { NSItemProvider(object: $0 as NSURL) }
         }
         .onPasteCommand(of: [.fileURL]) { _ in app.paste(into: column.url) }
-        .onDeleteCommand { app.trash(Array(column.selection)) }
+        .onDeleteCommand { if tab.renamingURL == nil { app.trash(Array(column.selection)) } }
         .overlay {
             if column.loaded && column.items.isEmpty {
                 Text("Leer").foregroundStyle(.tertiary).allowsHitTesting(false)
@@ -204,12 +226,15 @@ private struct ColumnRow: View {
     let item: FileItem
     var git: GitFileState?
     var dimmed: Bool
+    var isSoleSelection: () -> Bool
+    var beginRename: () -> Void
 
     var body: some View {
         HStack(spacing: 6) {
             Image(nsImage: IconCache.shared.icon(for: item.url))
                 .resizable().frame(width: 16, height: 16)
             Text(item.name).lineLimit(1).truncationMode(.middle)
+                .slowClickRename(isSoleSelection: isSoleSelection, begin: beginRename)
             ForEach(item.tags, id: \.self) { tag in
                 if let c = FinderTag.color(forTagName: tag) {
                     Circle().fill(Color(nsColor: c)).frame(width: 7, height: 7)

@@ -8,6 +8,8 @@ final class TabState: Identifiable {
     var items: [FileItem] = [] { didSet { updateDisplay() } }
     private(set) var displayedItems: [FileItem] = []
     var selection: Set<URL> = []
+    /// Objekt, das gerade direkt in der Zeile umbenannt wird.
+    var renamingURL: URL?
     var sortOrder: [KeyPathComparator<FileItem>] = [KeyPathComparator(\FileItem.name, comparator: .localizedStandard)] {
         didSet { updateDisplay() }
     }
@@ -74,6 +76,7 @@ final class TabState: Identifiable {
 
     private func apply(_ target: URL, selecting: URL?) {
         url = target
+        renamingURL = nil
         selection = selecting.map { [$0.standardizedFileURL] } ?? []
         filterText = ""
         items = []

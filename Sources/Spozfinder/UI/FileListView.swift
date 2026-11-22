@@ -9,8 +9,26 @@ struct FileListView: View {
     var body: some View {
         Table(of: FileItem.self, selection: $tab.selection, sortOrder: $tab.sortOrder) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { item in
-                FileNameCell(item: item, git: tab.gitInfo?.states[item.url],
-                             dimmed: app.clipboard.cutURLs.contains(item.url) || item.isHidden)
+                if tab.renamingURL == item.url {
+                    HStack(spacing: 6) {
+                        Image(nsImage: IconCache.shared.icon(for: item.url))
+                            .resizable()
+                            .frame(width: 16, height: 16)
+                        InlineRenameField(url: item.url, isFolder: item.isFolder) { name in
+                            app.commitInlineRename(item.url, to: name, in: tab)
+                        } onCancel: {
+                            tab.renamingURL = nil
+                        }
+                    }
+                } else {
+                    FileNameCell(item: item, git: tab.gitInfo?.states[item.url],
+                                 dimmed: app.clipboard.cutURLs.contains(item.url) || item.isHidden,
+                                 isSoleSelection: { [weak tab] in tab?.selection == [item.url] },
+                                 beginRename: { [weak tab] in
+                                     app.activeSide = side
+                                     tab?.renamingURL = item.url
+                                 })
+                }
             }
             .width(min: 160, ideal: 320)
 
@@ -39,7 +57,7 @@ struct FileListView: View {
         } rows: {
             ForEach(tab.displayedItems) { item in
                 TableRow(item)
-                    .itemProvider { NSItemProvider(object: item.url as NSURL) }
+                    .itemProvider { FileDrag.provider(item.url) }
                     .dropDestination(for: URL.self) { urls in
                         _ = app.handleDrop(urls, into: item.isFolder ? item.url : tab.url)
                     }
@@ -66,16 +84,18 @@ struct FileListView: View {
         .onPasteCommand(of: [.fileURL]) { _ in
             app.paste(into: tab.url)
         }
-        .onDeleteCommand { app.trash(tab.selectedItems.map(\.url)) }
+        .onDeleteCommand { if tab.renamingURL == nil { app.trash(tab.selectedItems.map(\.url)) } }
         .onKeyPress(.space) {
+            if tab.renamingURL != nil { return .ignored }
             QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url))
             return .handled
         }
         .onKeyPress(.return) {
+            if tab.renamingURL != nil { return .ignored }
             // Wie im Finder: Enter = Umbenennen
             guard tab.selection.count == 1, let u = tab.selection.first else { return .ignored }
             app.activeSide = side
-            app.rename(u)
+            tab.renamingURL = u
             return .handled
         }
         .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: tab.url) }
@@ -101,6 +121,8 @@ struct FileNameCell: View {
     let item: FileItem
     var git: GitFileState?
     var dimmed = false
+    var isSoleSelection: (() -> Bool)?
+    var beginRename: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 6) {
@@ -110,6 +132,8 @@ struct FileNameCell: View {
             Text(item.name)
                 .lineLimit(1)
                 .truncationMode(.middle)
+                .slowClickRename(isSoleSelection: { isSoleSelection?() ?? false },
+                                 begin: { beginRename?() })
             if item.isSymlink {
                 Image(systemName: "arrow.turn.up.right").font(.caption2).foregroundStyle(.secondary)
             }

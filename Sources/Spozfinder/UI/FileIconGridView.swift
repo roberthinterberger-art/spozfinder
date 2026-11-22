@@ -22,6 +22,7 @@ struct FileIconGridView: View {
             .contextMenu { FileContextMenu(urls: [], tab: tab) }
             .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: tab.url) }
             .onKeyPress(.space) {
+                if tab.renamingURL != nil { return .ignored }
                 QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url))
                 return .handled
             }
@@ -41,14 +42,27 @@ struct FileIconGridView: View {
         return VStack(spacing: 4) {
             ThumbnailImage(url: item.url, size: iconSize)
                 .frame(width: iconSize, height: iconSize)
-            Text(item.name)
-                .font(.caption)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .truncationMode(.middle)
-                .padding(.horizontal, 4)
-                .background(selected ? Color.accentColor : .clear, in: .rect(cornerRadius: 4))
-                .foregroundStyle(selected ? .white : .primary)
+            if tab.renamingURL == item.url {
+                InlineRenameField(url: item.url, isFolder: item.isFolder, font: .caption, alignment: .center) { name in
+                    app.commitInlineRename(item.url, to: name, in: tab)
+                } onCancel: {
+                    tab.renamingURL = nil
+                }
+            } else {
+                Text(item.name)
+                    .font(.caption)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .truncationMode(.middle)
+                    .padding(.horizontal, 4)
+                    .background(selected ? Color.accentColor : .clear, in: .rect(cornerRadius: 4))
+                    .foregroundStyle(selected ? .white : .primary)
+                    .slowClickRename(isSoleSelection: { [weak tab] in tab?.selection == [item.url] },
+                                     begin: { [weak tab] in
+                                         app.activeSide = side
+                                         tab?.renamingURL = item.url
+                                     })
+            }
             if let g = tab.gitInfo?.states[item.url] {
                 Text(g.letter).font(.caption2.bold()).foregroundStyle(g.color)
             }
@@ -62,7 +76,7 @@ struct FileIconGridView: View {
         .contextMenu {
             FileContextMenu(urls: selected ? tab.selectedItems.map(\.url) : [item.url], tab: tab)
         }
-        .draggable(item.url)
+        .onDrag { FileDrag.provider(item.url) }
         .dropDestination(for: URL.self) { urls, _ in
             app.handleDrop(urls, into: item.isFolder ? item.url : tab.url)
         }

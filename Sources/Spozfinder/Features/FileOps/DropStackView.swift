@@ -92,7 +92,7 @@ private struct DropStackItemView: View {
         .onHover { hover = $0 }
         .help(url.path)
         .onTapGesture(count: 2) { NSWorkspace.shared.open(url) }
-        .draggable(url)
+        .onDrag { FileDrag.provider(url) }
         .contextMenu {
             Button("Öffnen") { NSWorkspace.shared.open(url) }
             Button("Im Finder zeigen") { NSWorkspace.shared.activateFileViewerSelecting([url]) }

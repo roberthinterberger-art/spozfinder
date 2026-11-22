@@ -146,6 +146,15 @@ final class AppState {
         })
     }
 
+    /// Umbenennen direkt in der Zeile abschließen. Gibt die neue Adresse zurück.
+    @discardableResult
+    func commitInlineRename(_ url: URL, to name: String, in tab: TabState) -> URL? {
+        tab.renamingURL = nil
+        guard name != url.lastPathComponent, let new = fileOps.rename(url, to: name) else { return nil }
+        tab.selection = [new]
+        return new
+    }
+
     func trash(_ urls: [URL]) { if !urls.isEmpty { fileOps.trash(urls) } }
     func trashSelection() { trash(selectedURLs) }
     func duplicateSelection() { if !selectedURLs.isEmpty { fileOps.duplicate(selectedURLs) } }
