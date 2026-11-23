@@ -8,6 +8,9 @@ final class QuickLookPanel: NSResponder, QLPreviewPanelDataSource, QLPreviewPane
 
     private var urls: [URL] = []
     private weak var hostWindow: NSWindow?
+    /// Liefert die aktuelle Auswahl der Ansicht, aus der Quick Look geöffnet wurde.
+    /// Damit folgt die Vorschau, wenn man mit den Pfeiltasten in der Liste weitergeht.
+    private var selectionSource: (() -> [URL])?
 
     override init() { super.init() }
     required init?(coder: NSCoder) { fatalError("init(coder:) nicht unterstützt") }
@@ -16,17 +19,18 @@ final class QuickLookPanel: NSResponder, QLPreviewPanelDataSource, QLPreviewPane
         QLPreviewPanel.sharedPreviewPanelExists() && (QLPreviewPanel.shared()?.isVisible ?? false)
     }
 
-    func toggle(urls: [URL]) {
+    func toggle(urls: [URL], source: (() -> [URL])? = nil) {
         if isVisible {
             QLPreviewPanel.shared()?.orderOut(nil)
             return
         }
-        show(urls: urls)
+        show(urls: urls, source: source)
     }
 
-    func show(urls: [URL], index: Int = 0) {
+    func show(urls: [URL], index: Int = 0, source: (() -> [URL])? = nil) {
         guard !urls.isEmpty else { NSSound.beep(); return }
         self.urls = urls
+        self.selectionSource = source
         installInResponderChain()
         guard let panel = QLPreviewPanel.shared() else { return }
         panel.updateController()
@@ -90,17 +94,39 @@ final class QuickLookPanel: NSResponder, QLPreviewPanelDataSource, QLPreviewPane
         case 49: // Leertaste
             panel.orderOut(nil)
             return true
-        case 123, 126: // links, hoch
-            if panel.currentPreviewItemIndex > 0 { panel.currentPreviewItemIndex -= 1 }
+        case 123, 124 where urls.count > 1: // links/rechts: innerhalb einer Mehrfachauswahl blättern
+            if event.keyCode == 123 {
+                if panel.currentPreviewItemIndex > 0 { panel.currentPreviewItemIndex -= 1 }
+            } else if panel.currentPreviewItemIndex < urls.count - 1 {
+                panel.currentPreviewItemIndex += 1
+            }
             return true
-        case 124, 125: // rechts, runter
-            if panel.currentPreviewItemIndex < urls.count - 1 { panel.currentPreviewItemIndex += 1 }
-            return true
+        case 123, 124, 125, 126:
+            // Wie im Finder: Pfeiltasten bewegen die Auswahl in der Liste dahinter,
+            // die Vorschau zeigt dann die neu ausgewählte Datei.
+            return forwardToHost(event)
         case 53: // Esc
             panel.orderOut(nil)
             return true
         default:
             return false
         }
+    }
+
+    private func forwardToHost(_ event: NSEvent) -> Bool {
+        guard let window = hostWindow, let responder = window.firstResponder else { return false }
+        responder.keyDown(with: event)
+        // Die Auswahl wird von SwiftUI gegebenenfalls erst im nächsten Durchlauf übernommen.
+        DispatchQueue.main.async { [weak self] in self?.followSelection() }
+        return true
+    }
+
+    private func followSelection() {
+        guard let source = selectionSource else { return }
+        let current = source()
+        guard isVisible, !current.isEmpty, current != urls else { return }
+        urls = current
+        QLPreviewPanel.shared()?.reloadData()
+        QLPreviewPanel.shared()?.currentPreviewItemIndex = 0
     }
 }

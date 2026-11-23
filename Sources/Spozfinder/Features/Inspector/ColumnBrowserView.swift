@@ -143,7 +143,7 @@ struct ColumnBrowserView: View {
         .onKeyPress(.rightArrow) { tab.renamingURL != nil ? .ignored : moveRight(from: index) }
         .onKeyPress(.space) {
             if tab.renamingURL != nil { return .ignored }
-            QuickLookPanel.shared.toggle(urls: Array(column.selection))
+            QuickLookPanel.shared.toggle(urls: Array(column.selection)) { [weak tab] in tab.map { Array($0.selection) } ?? [] }
             return .handled
         }
         .onCopyCommand {

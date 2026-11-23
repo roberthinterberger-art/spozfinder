@@ -23,7 +23,7 @@ struct FileIconGridView: View {
             .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: tab.url) }
             .onKeyPress(.space) {
                 if tab.renamingURL != nil { return .ignored }
-                QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url))
+                QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url)) { [weak tab] in tab?.selectedItems.map(\.url) ?? [] }
                 return .handled
             }
             HStack {

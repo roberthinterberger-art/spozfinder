@@ -229,7 +229,7 @@ final class AppState {
         }
     }
 
-    func quickLook() { QuickLookPanel.shared.toggle(urls: selectedURLs) }
+    func quickLook() { QuickLookPanel.shared.toggle(urls: selectedURLs) { [weak self] in self?.selectedURLs ?? [] } }
 
     func setTag(_ tag: String, on urls: [URL]) {
         for url in urls {

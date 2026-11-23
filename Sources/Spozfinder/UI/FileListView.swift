@@ -87,7 +87,7 @@ struct FileListView: View {
         .onDeleteCommand { if tab.renamingURL == nil { app.trash(tab.selectedItems.map(\.url)) } }
         .onKeyPress(.space) {
             if tab.renamingURL != nil { return .ignored }
-            QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url))
+            QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url)) { [weak tab] in tab?.selectedItems.map(\.url) ?? [] }
             return .handled
         }
         .onKeyPress(.return) {
