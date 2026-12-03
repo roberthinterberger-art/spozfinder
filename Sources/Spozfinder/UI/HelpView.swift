@@ -228,7 +228,7 @@ enum HelpContent {
         HelpTopic(id: "sidebar", title: "Seitenleiste & Favoriten", icon: "sidebar.left", blocks: [
             .bullets([
                 "**Favoriten:** dieselben wie in deiner Finder-Seitenleiste, in gleicher Reihenfolge (siehe unten: *Favoriten abgleichen*).",
-                "**Orte:** iCloud Drive und Papierkorb.",
+                "**Orte:** AirDrop, iCloud Drive und Papierkorb. Klick auf *AirDrop* öffnet das AirDrop-Fenster des Finders (Geräte in der Nähe, wer dich sehen darf). Dateien auf *AirDrop* ziehen sendet sie.",
                 "**Lesezeichen:** eigene Lesezeichen von Spozfinder – Ordner einfach hineinziehen. Reihenfolge per Ziehen ändern, Rechtsklick → Entfernen.",
                 "**Geräte:** interne und externe Laufwerke, mit Auswerfen-Knopf.",
                 "**Zuletzt besucht:** die letzten Ordner.",
@@ -259,6 +259,7 @@ enum HelpContent {
                 "**Pfad kopieren**, **Im Finder zeigen**, **Terminal hier öffnen**.",
                 "**Claude Code in Bertfinity** – öffnet den Ordner in Bertfinity und startet dort Claude; bei einer Datei wird ihr Ordner geöffnet und die Datei als @Verweis eingefügt.",
                 "**Zum Drop Stack hinzufügen**, **Tags**, **Vergleichen** (bei zwei Objekten).",
+                "**Mit AirDrop senden** – öffnet das AirDrop-Fenster von macOS, dort das Gerät auswählen.",
             ]),
             .text("Rechtsklick auf eine freie Fläche bietet: Neuer Ordner, Neue Datei, Einsetzen, Hier suchen, Speicherplatz-Analyse und mehr."),
         ]),

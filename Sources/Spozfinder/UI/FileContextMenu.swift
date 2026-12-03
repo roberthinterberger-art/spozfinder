@@ -69,6 +69,7 @@ struct FileContextMenu: View {
             Button("In anderes Fenster bewegen") { app.fileOps.move(urls, to: app.otherPane.activeTab.url) }
         }
         Button("Zum Drop Stack hinzufügen") { app.dropStack.add(urls); app.bottomPanel = .dropStack }
+        Button("Mit AirDrop senden …") { app.sendViaAirDrop(urls) }
         Divider()
         Menu("Tags") {
             ForEach(FinderTag.allCases) { tag in

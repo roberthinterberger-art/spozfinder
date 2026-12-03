@@ -38,6 +38,7 @@ struct SidebarView: View {
                 }
             }
             Section("Orte") {
+                airDropRow
                 ForEach(places, id: \.2) { name, icon, url in
                     row(name, icon: icon, url: url)
                 }
@@ -86,6 +87,23 @@ struct SidebarView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in loadFavorites() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didMountNotification)) { _ in loadVolumes() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in loadVolumes() }
+    }
+
+    /// AirDrop ist kein Ordner: Klick öffnet das AirDrop-Fenster des Finders,
+    /// Dateien darauf ziehen schickt sie per AirDrop.
+    private var airDropRow: some View {
+        Button { app.openAirDropWindow() } label: {
+            Label("AirDrop", systemImage: "dot.radiowaves.left.and.right")
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Öffnet AirDrop im Finder. Dateien hierher ziehen, um sie zu senden.")
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(\.isFileURL)
+            guard !files.isEmpty else { return false }
+            app.sendViaAirDrop(files); return true
+        }
     }
 
     private func row(_ name: String, icon: String, url: URL) -> some View {

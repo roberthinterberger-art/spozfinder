@@ -199,6 +199,21 @@ final class AppState {
 
     func revealInFinder(_ urls: [URL]) { NSWorkspace.shared.activateFileViewerSelecting(urls) }
 
+    /// Sendet Dateien über das AirDrop-Fenster von macOS (dort wählt man das Gerät aus).
+    func sendViaAirDrop(_ urls: [URL]) {
+        guard !urls.isEmpty, let service = NSSharingService(named: .sendViaAirDrop),
+              service.canPerform(withItems: urls) else { NSSound.beep(); return }
+        service.perform(withItems: urls)
+    }
+
+    /// AirDrop ist kein Ordner: öffnet das AirDrop-Fenster des Finders (Geräte in der Nähe, Sichtbarkeit).
+    func openAirDropWindow() {
+        let airDrop = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Applications/AirDrop.app")
+        NSWorkspace.shared.openApplication(at: airDrop, configuration: NSWorkspace.OpenConfiguration()) { _, error in
+            if error != nil { DispatchQueue.main.async { NSSound.beep() } }
+        }
+    }
+
     func openTerminalApp(at dir: URL) {
         let terminal = URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")
         NSWorkspace.shared.open([dir], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
@@ -340,6 +355,7 @@ final class AppState {
             .init(id: "bookmark", title: "Ordner zu Lesezeichen hinzufügen", icon: "bookmark") { self.bookmarks.add(self.activeDirectory) },
             .init(id: "copyPath", title: "Pfad kopieren", icon: "doc.on.clipboard") { self.copyPaths(self.selectionOrDirectory) },
             .init(id: "reveal", title: "Im Finder zeigen", icon: "macwindow") { self.revealInFinder(self.selectionOrDirectory) },
+            .init(id: "airdropWindow", title: "AirDrop-Fenster öffnen", icon: "dot.radiowaves.left.and.right") { self.openAirDropWindow() },
             .init(id: "paste", title: "Einsetzen", icon: "doc.on.clipboard.fill", shortcut: "⌘V") { self.paste() },
             .init(id: "undo", title: "Letzten Vorgang widerrufen", icon: "arrow.uturn.backward") { self.fileOps.undoLast() },
             .init(id: "update", title: "Nach Updates suchen", icon: "arrow.down.circle") { self.checkForUpdates() },
@@ -355,6 +371,7 @@ final class AppState {
                 .init(id: "dup", title: "Duplizieren", icon: "plus.square.on.square", shortcut: "⌘D") { self.duplicateSelection() },
                 .init(id: "zip", title: "Komprimieren", icon: "doc.zipper") { self.compressSelection() },
                 .init(id: "trash", title: "In den Papierkorb", icon: "trash", shortcut: "⌘⌫") { self.trashSelection() },
+                .init(id: "airdrop", title: "Mit AirDrop senden", icon: "dot.radiowaves.left.and.right") { self.sendViaAirDrop(self.selectedURLs) },
                 .init(id: "toStack", title: "Zum Drop Stack hinzufügen", icon: "tray.and.arrow.down") { self.dropStack.add(self.selectedURLs) },
                 .init(id: "ql", title: "Quick Look", icon: "eye.circle", shortcut: "Leertaste") { self.quickLook() },
             ]
