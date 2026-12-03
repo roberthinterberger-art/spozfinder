@@ -211,6 +211,39 @@ final class AppState {
         }
     }
 
+    // MARK: Aufträge von anderen Apps
+
+    /// Arbeitet Anfragen über `spozfinder://` ab (zeigen, hochladen).
+    func handleBridgeRequests() {
+        let requests = BridgeInbox.shared.take()
+        guard !requests.isEmpty else { return }
+        if let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("main") == true }) ?? NSApp.mainWindow {
+            if window.isMiniaturized { window.deminiaturize(nil) }
+            window.makeKeyAndOrderFront(nil)
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        for request in requests {
+            switch request {
+            case .reveal(let url): reveal(url)
+            case .upload(let upload): sheet = .bridgeUpload(upload)
+            }
+        }
+    }
+
+    /// Öffnet einen Ordner bzw. den Ordner einer Datei und markiert die Datei.
+    func reveal(_ url: URL) {
+        if url.isBrowsableFolder {
+            navigate(to: url)
+        } else {
+            let dir = url.deletingLastPathComponent()
+            if dir.standardizedFileURL.path == activeDirectory.standardizedFileURL.path {
+                activeTab.selection = [url]
+            } else {
+                activeTab.navigate(to: dir, selecting: url)
+            }
+        }
+    }
+
     /// Öffnet Terminal.app im Ordner und startet dort Claude Code (`claude`).
     /// Läuft über ein temporäres .command-Skript – so braucht Spozfinder keine Automations-Erlaubnis.
     /// Nach dem Beenden von Claude bleibt eine normale Shell im Ordner offen.

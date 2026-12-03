@@ -34,6 +34,7 @@ Sources/Spozfinder/
     Inspector/  Inspector, Quick Look, Ordnergrößen, Speicheranalyse, Spaltenansicht
     Search/     Suche, Stapel-Umbenennen, Duplikate
     DevTools/   Git, Terminal (PTY), Vergleich, Texteditor, Befehlspalette
+    Bridge/     Adresse spozfinder:// für Bertfinity (zeigen, hochladen mit Rückfrage)
     Remote/     Server-Bereich im Inspector: FTP/FTPS über /usr/bin/curl, SFTP über /usr/bin/sftp
 Resources/      AppIcon (wird ins App-Bundle kopiert)
 scripts/        build_app.sh, setup_signing.sh, sync_favorites.sh, make_icon.swift
@@ -48,7 +49,7 @@ icon/           Vorlage für das Icon
 - **Dateien des Nutzers sind heilig.** Löschen nur in den Papierkorb, Dateioperationen über die Vorgangs-Warteschlange (mit Undo und Konflikt-Dialog), nie direkt überschreiben.
 - **Finder-Favoriten:** macOS verbietet normal gestarteten Apps, sie zu lesen. Deshalb gibt es die gespeicherte Kopie (`sync_favorites.sh`) oder den Weg über Festplattenvollzugriff. Nicht „reparieren“, indem man Sandbox oder Rechte umgeht.
 - **Server-Zugänge (`Features/Remote/`):** Passwörter nur im Schlüsselbund (Dienst „Spozfinder Server“), nie in UserDefaults, Dateien oder Programmargumenten. curl bekommt alles über `-K -` (Standardeingabe), sftp das Passwort über ein Askpass-Skript und eine Umgebungsvariable. Namen mit Zeilenumbrüchen werden abgelehnt (`rejectLineBreaks`), weil sie sonst Befehle einschleusen könnten. Externe Programme immer über `Process` mit Argument-Liste starten, nie über eine Shell.
-- **Bertfinity-Anbindung:** „Claude Code in Bertfinity“ öffnet über die Bundle-ID `com.bertfinity.app`; fehlt Bertfinity, startet Claude in Terminal.app.
+- **Bertfinity-Anbindung:** „Claude Code in Bertfinity“ öffnet über die Bundle-ID `com.bertfinity.app`; fehlt Bertfinity, startet Claude in Terminal.app. Umgekehrt steuert Bertfinity Spozfinder über die Adresse `spozfinder://` (`Features/Bridge/`, in `build_app.sh` als `CFBundleURLTypes` eingetragen): `reveal?path=…` zeigt Ordner oder Datei, `upload?path=…[&server=…][&dir=…]` öffnet immer erst das Fenster zum Bestätigen. Diese Adresse kann jede App und jede Webseite aufrufen. Darum nie direkt hochladen, löschen oder Zugangsdaten herausgeben, sondern immer erst nachfragen.
 - **Signatur:** Das Zertifikat heißt „Spozfinder Signatur“ und wird auch von Spozfont benutzt. Nicht umbenennen, sonst verlieren beide Apps ihre macOS-Erlaubnisse.
 
 ## Bildschirmfotos für README und Releases

@@ -28,6 +28,13 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key><string>local.spozfinder.bridge</string>
+      <key>CFBundleURLSchemes</key><array><string>spozfinder</string></array>
+    </dict>
+  </array>
 </dict>
 </plist>
 PLIST

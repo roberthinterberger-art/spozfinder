@@ -53,6 +53,9 @@ struct MainWindow: View {
         .onChange(of: app.left.activeTab.url) { app.persistPaths() }
         .onChange(of: app.right.activeTab.url) { app.persistPaths() }
         .onChange(of: app.dualPane) { app.persistPaths() }
+        // Aufträge von anderen Apps (spozfinder://…, z. B. aus Bertfinity)
+        .onChange(of: BridgeInbox.shared.revision) { app.handleBridgeRequests() }
+        .onAppear { app.handleBridgeRequests() }
     }
 
     @ViewBuilder
@@ -65,6 +68,7 @@ struct MainWindow: View {
         case .diskUsage(let root): DiskUsageView(root: root)
         case .compare(let a, let b): CompareView(left: a, right: b)
         case .textEditor(let url): TextEditorView(url: url)
+        case .bridgeUpload(let r): BridgeUploadSheet(request: r)
         }
     }
 

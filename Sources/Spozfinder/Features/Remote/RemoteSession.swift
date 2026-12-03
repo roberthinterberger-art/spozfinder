@@ -10,6 +10,8 @@ final class RemoteSession {
     private(set) var connected = false
     private(set) var path = "/"
     private(set) var home = "/"
+    /// Startordner der aktuellen Verbindung (Einstellung des Servers, sonst der Home-Ordner)
+    private(set) var start = "/"
     private(set) var entries: [RemoteEntry] = []
     var selection: Set<String> = []
     private(set) var busy = false
@@ -39,6 +41,7 @@ final class RemoteSession {
             return { [weak self] in
                 guard let self else { return }
                 self.home = home
+                self.start = target
                 self.path = target
                 self.entries = list
                 self.connected = true

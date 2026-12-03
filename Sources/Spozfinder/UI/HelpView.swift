@@ -419,6 +419,7 @@ enum HelpContent {
             .heading("Schutz"),
             .bullets([
                 "Bevor gespeicherte Server geöffnet oder bearbeitet werden, fragt macOS nach deinem **Mac-Passwort oder Touch ID**.",
+                "**Aus Bertfinity hochladen:** Bertfinity (oder Claude darin) kann Dateien schicken. Dann erscheint das Fenster *Auf Server hochladen*: Server und Zielordner wählen, *Weiter*, prüfen, was ersetzt wird, und erst dann *Hochladen* klicken. Bertfinity bekommt dabei keine Passwörter.",
                 "Wie lange die Freigabe gilt, stellst du in den Einstellungen ein. Nach einem Neustart von Spozfinder wird immer neu gefragt.",
             ]),
         ]),
