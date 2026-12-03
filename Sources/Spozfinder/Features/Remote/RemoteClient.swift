@@ -120,15 +120,20 @@ struct RemoteClient: Sendable {
         switch server.proto {
         case .sftp:
             progress(local.lastPathComponent)
-            // Bei Ordnern den Elternordner als Ziel nehmen – sonst verschachtelt sftp „Ordner/Ordner“,
-            // wenn es den Ordner schon gibt.
-            _ = try await sftp(isDir ? ["put -r \(q(local.path)) \(q(remoteDir.hasSuffix("/") ? remoteDir : remoteDir + "/"))"]
-                                     : ["put \(q(local.path)) \(q(target))"])
+            // Ordner nicht mit „put -r“ (das nimmt auch .DS_Store mit), sondern selbst durchgehen:
+            // „-mkdir“ (Fehler ignorieren, falls es den Ordner schon gibt) und „put“ je Datei.
+            var commands: [String] = []
+            if isDir {
+                try sftpUploadCommands(local, to: target, into: &commands)
+            } else {
+                commands = ["put \(q(local.path)) \(q(target))"]
+            }
+            _ = try await sftp(commands)
         case .ftp, .ftps:
             if isDir {
                 try await quote(["*MKD \(target)"])   // * = Fehler ignorieren (Ordner gibt es schon)
                 let children = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: nil)
-                for child in children where child.lastPathComponent != ".DS_Store" {
+                for child in children where !Self.skipOnUpload(child.lastPathComponent) {
                     try checkCancel()
                     try await upload(child, into: target, progress: progress)
                 }
@@ -136,6 +141,34 @@ struct RemoteClient: Sendable {
                 progress(local.lastPathComponent)
                 _ = try await curl(["url": ftpURL(target, directory: false), "upload-file": local.path],
                                    extraArgs: ["--ftp-create-dirs"])
+            }
+        }
+    }
+
+    /// Mac-Verwaltungsdateien, die auf einem Server nichts zu suchen haben.
+    static func skipOnUpload(_ name: String) -> Bool {
+        name == ".DS_Store" || name.hasPrefix("._")
+    }
+
+    /// Baut die sftp-Befehle, um den Ordner `local` als `remote` hochzuladen.
+    private func sftpUploadCommands(_ local: URL, to remote: String, into commands: inout [String]) throws {
+        commands.append("-mkdir \(q(remote))")
+        let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey]
+        let children = try FileManager.default.contentsOfDirectory(at: local, includingPropertiesForKeys: keys)
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+        for child in children where !Self.skipOnUpload(child.lastPathComponent) {
+            let values = try? child.resourceValues(forKeys: Set(keys))
+            let target = Self.join(remote, child.lastPathComponent)
+            if values?.isDirectory == true {
+                try sftpUploadCommands(child, to: target, into: &commands)
+            } else if values?.isSymbolicLink == true {
+                // Verweise auf Ordner überspringen (Schleifengefahr), auf Dateien: Ziel hochladen
+                var isDir: ObjCBool = false
+                if FileManager.default.fileExists(atPath: child.path, isDirectory: &isDir), !isDir.boolValue {
+                    commands.append("put \(q(child.path)) \(q(target))")
+                }
+            } else {
+                commands.append("put \(q(child.path)) \(q(target))")
             }
         }
     }
@@ -251,7 +284,9 @@ struct RemoteClient: Sendable {
         args.append("--")   // Ziel nie als Option deuten
         args.append(server.user.isEmpty ? server.host : "\(server.user)@\(server.host)")
         // „@“ vor jedem Befehl unterdrückt das Echo „sftp> …“
-        let input = commands.map { "@" + $0 }.joined(separator: "\n") + "\n"
+        // („-“ = Fehler ignorieren muss davor stehen: „-@mkdir“.)
+        let input = commands.map { $0.hasPrefix("-") ? "-@" + $0.dropFirst() : "@" + $0 }
+            .joined(separator: "\n") + "\n"
         let r = try await run("/usr/bin/sftp", args, stdin: input, env: env)
         if r.status != 0 { throw RemoteError(message: Self.sftpMessage(r.stderr)) }
         return r.stdout

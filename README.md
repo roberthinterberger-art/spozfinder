@@ -56,7 +56,7 @@ Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spoz
 | Stapel-Umbenennen | Verkettbare Regeln mit Live-Vorschau und Konfliktprüfung |
 | Duplikate | Größe → Teil-Hash → SHA-256, automatisch markieren |
 | Vergleichen | Ordner-Sync und Text-Diff nebeneinander |
-| Server | FTP, FTPS und SFTP im Inspector: hoch- und herunterladen, Passwörter im Schlüsselbund, Freigabe per Mac-Passwort/Touch ID |
+| Server | FTP, FTPS und SFTP im Inspector: hoch- und herunterladen (auch per Ziehen in beide Richtungen, ohne .DS_Store), Passwörter im Schlüsselbund, Freigabe per Mac-Passwort/Touch ID |
 | Terminal | Echtes eingebettetes Terminal (PTY), synchron zum Ordner |
 | Claude Code | Rechtsklick „Claude Code in Bertfinity“; ohne Bertfinity startet Claude in Terminal.app |
 | Bertfinity | Bertfinity kann Ordner und Dateien in Spozfinder zeigen und Hochladen auf einen Server anstoßen (Spozfinder fragt immer nach, Passwörter bleiben hier) |

@@ -12,6 +12,8 @@ struct RemotePanelView: View {
     @ViewState private var confirmDelete: [RemoteEntry] = []
     @ViewState private var pendingUpload: PendingUpload?
     @ViewState private var dropTargeted = false
+    /// Server-Unterordner, über dem gerade Dateien schweben
+    @ViewState private var rowDropTarget: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -178,7 +180,11 @@ struct RemotePanelView: View {
                       selection: Binding(get: { session.selection }, set: { session.selection = $0 })) {
                     TableColumn("Name") { e in row(e) }
                 } rows: {
-                    ForEach(session.entries) { e in TableRow(e) }
+                    ForEach(session.entries) { e in
+                        // Nur Ziehen NACH außen an der Zeile. Ablegen auf Zeilen (TableRow.dropDestination)
+                        // stürzt in SwiftUI ab, deshalb nimmt der Zeileninhalt selbst Drops an (siehe row).
+                        TableRow(e).itemProvider { dragProvider(for: e) }
+                    }
                 }
                 .tableStyle(.inset)
                 .tableColumnHeaders(.hidden)
@@ -236,8 +242,9 @@ struct RemotePanelView: View {
         }
     }
 
+    @ViewBuilder
     private func row(_ e: RemoteEntry) -> some View {
-        HStack(spacing: 6) {
+        let content = HStack(spacing: 6) {
             Image(nsImage: Self.icon(for: e)).resizable().frame(width: 16, height: 16)
             Text(e.name).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
@@ -245,7 +252,34 @@ struct RemotePanelView: View {
                 Text(Fmt.size(size)).font(.caption).foregroundStyle(.secondary)
             }
         }
+        .contentShape(Rectangle())
         .help("\(e.name)\n\(e.dateText)")
+        if e.isDirectory {
+            // Auf einen Server-Unterordner ablegen = dort hinein hochladen
+            content
+                .onDrop(of: [.fileURL], isTargeted: Binding(
+                    get: { rowDropTarget == e.id },
+                    set: { rowDropTarget = $0 ? e.id : (rowDropTarget == e.id ? nil : rowDropTarget) })) { providers in
+                    let dir = RemoteClient.join(session.path, e.name)
+                    Self.loadFileURLs(providers) { urls in startUpload(urls, into: dir) }
+                    return true
+                }
+                .background {
+                    if rowDropTarget == e.id {
+                        RoundedRectangle(cornerRadius: 4).fill(Color.accentColor.opacity(0.25))
+                            .padding(.horizontal, -4)
+                    }
+                }
+        } else {
+            content
+        }
+    }
+
+    /// Ziehen eines Server-Eintrags nach links: Spozfinder lädt ihn dort hinein.
+    /// Die Adresse ist nur für Spozfinder selbst sichtbar (andere Apps sehen nichts).
+    private func dragProvider(for e: RemoteEntry) -> NSItemProvider {
+        MainActor.assumeIsolated { RemoteDrag.began() }
+        return RemoteDrag.provider(session.dragURL(for: e), name: e.name)
     }
 
     @ViewBuilder

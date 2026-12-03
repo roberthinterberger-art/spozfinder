@@ -412,8 +412,9 @@ enum HelpContent {
             .heading("Arbeiten"),
             .bullets([
                 "**Verbinden**, dann mit Doppelklick durch die Ordner gehen.",
-                "**Hochladen:** links Dateien auswählen und auf *Hochladen* klicken – oder Dateien auf die Server-Liste ziehen.",
-                "**Laden:** Server-Dateien auswählen und in den gerade aktiven Ordner laden.",
+                "**Hochladen:** links Dateien auswählen und auf *Hochladen* klicken – oder Dateien auf die Server-Liste ziehen. Legst du sie direkt auf einen Server-Ordner, landen sie darin.",
+                "**Laden:** Server-Dateien auswählen und in den gerade aktiven Ordner laden – oder sie nach links in einen Ordner ziehen.",
+                "Mac-Hilfsdateien wie *.DS_Store* werden nicht mit hochgeladen.",
                 "Rechtsklick: *Umbenennen*, *Neuer Ordner*, *Adresse kopieren*, *Löschen*. Achtung: Auf dem Server gibt es **keinen Papierkorb**.",
             ]),
             .heading("Schutz"),

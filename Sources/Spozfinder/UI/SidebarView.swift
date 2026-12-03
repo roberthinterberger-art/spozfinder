@@ -99,6 +99,7 @@ struct SidebarView: View {
         .fontWeight(active ? .semibold : .regular)
         .foregroundStyle(active ? Color.accentColor : .primary)
         .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: url) }
+        .remoteDrop(into: url, app: app)
         .contextMenu {
             Button("In neuem Tab öffnen") { app.openInNewTab(url) }
             Button("Im anderen Fenster öffnen") { app.openInOtherPane(url) }

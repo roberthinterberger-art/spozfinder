@@ -159,6 +159,9 @@ struct ColumnBrowserView: View {
         .onPasteCommand(of: [.fileURL]) { _ in app.paste(into: column.url) }
         .onDeleteCommand { if tab.renamingURL == nil { app.trash(Array(column.selection)) } }
         .overlay {
+            RemoteDropCatcher(app: app, fallback: column.url, items: { [weak column] in column?.items ?? [] })
+        }
+        .overlay {
             if column.loaded && column.items.isEmpty {
                 Text("Leer").foregroundStyle(.tertiary).allowsHitTesting(false)
             }

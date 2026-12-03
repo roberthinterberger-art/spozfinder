@@ -16,7 +16,7 @@ final class DropStack {
 
     func add(_ urls: [URL]) {
         prune()
-        for u in urls.map(\.standardizedFileURL) where !items.contains(u) { items.append(u) }
+        for u in urls.filter(\.isFileURL).map(\.standardizedFileURL) where !items.contains(u) { items.append(u) }
     }
     func remove(_ url: URL) { items.removeAll { $0 == url } }
     func clear() { items.removeAll() }

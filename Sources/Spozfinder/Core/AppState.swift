@@ -174,6 +174,11 @@ final class AppState {
 
     /// Drag & Drop: gleiches Volume → bewegen, sonst kopieren. ⌥ gedrückt → immer kopieren.
     func handleDrop(_ urls: [URL], into dest: URL) -> Bool {
+        // Vom Server-Bereich gezogene Einträge: herunterladen statt kopieren
+        if urls.contains(where: { $0.scheme == RemoteSession.dragScheme }) {
+            let tab = activeTab
+            return RemoteSession.shared.acceptDrop(urls, into: dest) { tab.reload() }
+        }
         let dest = dest.standardizedFileURL
         // Über Pfade vergleichen: Ordner-URLs mit/ohne "/" am Ende wären sonst ungleich.
         let sources = urls.map(\.standardizedFileURL).filter {

@@ -34,6 +34,7 @@ struct FileIconGridView: View {
                 .onTapGesture { tab.selection = []; app.activeSide = side; focused = true }
                 .contextMenu { FileContextMenu(urls: [], tab: tab) }
                 .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: tab.url) }
+                .remoteDrop(into: tab.url, app: app)
                 .focusable()
                 .focusEffectDisabled()
                 .focused($focused)
@@ -104,6 +105,7 @@ struct FileIconGridView: View {
         .dropDestination(for: URL.self) { urls, _ in
             app.handleDrop(urls, into: item.isFolder ? item.url : tab.url)
         }
+        .remoteDrop(into: item.url, app: app, enabled: item.isFolder)
     }
 
     /// Anzahl Spalten, die das adaptive Raster bei der aktuellen Breite zeigt.

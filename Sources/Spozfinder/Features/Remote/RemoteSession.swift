@@ -90,17 +90,53 @@ final class RemoteSession {
 
     /// Lädt die Einträge in den lokalen Ordner `dir`. Gleichnamiges wird nicht überschrieben.
     func download(_ items: [RemoteEntry], to dir: URL, completion: @escaping @MainActor () -> Void) {
+        download(items.map { (RemoteClient.join(path, $0.name), $0.isDirectory) }, to: dir, completion: completion)
+    }
+
+    /// Lädt Server-Pfade (vollständig) in den lokalen Ordner `dir`.
+    private func download(_ items: [(path: String, isDirectory: Bool)], to dir: URL,
+                          completion: @escaping @MainActor () -> Void) {
         guard !items.isEmpty else { return }
-        let base = path
         perform("Lade herunter …") { [weak self] c in
             for (i, e) in items.enumerated() {
-                let target = Self.uniqueURL(in: dir, name: e.name)
-                try await c.download(RemoteClient.join(base, e.name), isDirectory: e.isDirectory, to: target) { name in
+                let target = Self.uniqueURL(in: dir, name: RemoteClient.name(e.path))
+                try await c.download(e.path, isDirectory: e.isDirectory, to: target) { name in
                     Task { @MainActor in self?.progress("↓ \(i + 1)/\(items.count): \(name)") }
                 }
             }
             return { completion() }
         }
+    }
+
+    // MARK: Ziehen vom Server nach links
+
+    /// Interne Adresse für einen Server-Eintrag beim Ziehen. Sie ist nur für Spozfinder selbst
+    /// sichtbar und enthält nie Zugangsdaten, nur Server-Kennung, Pfad und ob es ein Ordner ist.
+    static let dragScheme = "spozfinder-remote"
+
+    func dragURL(for e: RemoteEntry) -> URL? {
+        guard connected, let server else { return nil }
+        var c = URLComponents()
+        c.scheme = Self.dragScheme
+        c.host = server.id.uuidString
+        c.path = RemoteClient.join(path, e.name)
+        c.queryItems = [URLQueryItem(name: "dir", value: e.isDirectory ? "1" : "0")]
+        return c.url
+    }
+
+    /// Nimmt nach links gezogene Server-Einträge an und lädt sie nach `dir`.
+    /// Liefert false, wenn keine dabei waren oder die Verbindung inzwischen eine andere ist.
+    func acceptDrop(_ urls: [URL], into dir: URL, completion: @escaping @MainActor () -> Void) -> Bool {
+        let items: [(path: String, isDirectory: Bool)] = urls.compactMap { u in
+            guard u.scheme == Self.dragScheme,
+                  let c = URLComponents(url: u, resolvingAgainstBaseURL: false),
+                  c.host?.lowercased() == server?.id.uuidString.lowercased(),
+                  !c.path.isEmpty else { return nil }
+            return (c.path, c.queryItems?.first { $0.name == "dir" }?.value == "1")
+        }
+        guard connected, !busy, !items.isEmpty else { return false }
+        download(items, to: dir, completion: completion)
+        return true
     }
 
     /// Lädt lokale Dateien/Ordner hoch, in `remoteDir` (Standard: aktueller Server-Ordner).

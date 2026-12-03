@@ -7,6 +7,13 @@ struct FileListView: View {
     @AppStorage("calculateFolderSizes") private var calcFolderSizes = false
 
     var body: some View {
+        // Server-Einträge nimmt eine AppKit-Fläche ÜBER der Tabelle an (siehe RemoteDropCatcher).
+        table.overlay {
+            RemoteDropCatcher(app: app, fallback: tab.url, items: { [weak tab] in tab?.displayedItems ?? [] })
+        }
+    }
+
+    private var table: some View {
         Table(of: FileItem.self, selection: $tab.selection, sortOrder: $tab.sortOrder) {
             TableColumn("Name", value: \.name, comparator: .localizedStandard) { item in
                 if tab.renamingURL == item.url {
