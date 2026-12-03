@@ -13,6 +13,7 @@ struct AppCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
             Button("Über Spozfinder") { openWindow(id: "about") }
+            Button("Nach Updates suchen …") { app.checkForUpdates() }
         }
 
         CommandGroup(replacing: .help) {

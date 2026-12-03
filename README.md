@@ -63,6 +63,7 @@ Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spoz
 | Git | Branch, ahead/behind, Datei-Status-Badges |
 | Texteditor | Zeilennummern, Suchen, Encoding-Erkennung |
 | Befehlspalette | ⌘K: unscharfe Suche über alle Befehle, Pfade, Dateien |
+| Updates | Sieht einmal am Tag auf GitHub nach (abschaltbar) und tauscht sich auf Wunsch selbst aus, nur wenn die neue Version mit demselben Zertifikat signiert ist |
 | Hilfe & Über | ⌘? öffnet die Hilfe mit allen Funktionen und Tastenkürzeln; „Über Spozfinder“ im App-Menü (Angaben in `UI/AboutView.swift` → `AppInfo`) |
 
 ## Wichtige Tastenkürzel
@@ -103,8 +104,9 @@ Voraussetzung: macOS 14 oder neuer und die Command Line Tools (`xcode-select --i
 
 ## Datenschutz
 
-Spozfinder sammelt keine Daten und schickt nichts ins Internet: keine Statistik, keine Konten, keine Werbung, keine automatischen Updates.
-Netzwerkverbindungen entstehen nur, wenn du selbst eine aufbaust: zu einem Server im Bereich „Server“ (FTP/SFTP) oder über Git und das Terminal.
+Spozfinder sammelt keine Daten: keine Statistik, keine Konten, keine Werbung.
+Einmal am Tag fragt Spozfinder bei GitHub nach, ob es eine neue Version gibt. Dabei wird nur die Versionsnummer abgerufen, nichts über dich oder deine Dateien übertragen. Abschalten: *Einstellungen › Updates*. Eine neue Version wird nur geladen, wenn du *Jetzt aktualisieren* klickst.
+Alle anderen Netzwerkverbindungen entstehen nur, wenn du selbst eine aufbaust: zu einem Server im Bereich „Server“ (FTP/SFTP) oder über Git und das Terminal.
 
 Was Spozfinder auf deinem Mac speichert:
 - Einstellungen, Lesezeichen und zuletzt besuchte Ordner in den macOS-Einstellungen der App (`local.spozfinder.app`)

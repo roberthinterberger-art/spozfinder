@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage("terminalShell") private var shell = "/bin/zsh"
     @AppStorage(FinderFavorites.liveReadKey) private var liveFavorites = false
     @AppStorage(RemoteUnlock.minutesKey) private var unlockMinutes = 15
+    @AppStorage(Updater.enabledKey) private var checkUpdates = true
+    @Environment(AppState.self) private var app
 
     var body: some View {
         Form {
@@ -39,6 +41,15 @@ struct SettingsView: View {
             }
             Section("Terminal") {
                 TextField("Shell", text: $shell)
+            }
+            Section {
+                Toggle("Automatisch nach Updates suchen", isOn: $checkUpdates)
+                Button("Jetzt suchen …") { app.checkForUpdates() }
+            } header: {
+                Text("Updates")
+            } footer: {
+                Text("Einmal am Tag fragt Spozfinder bei GitHub nach, ob es eine neue Version gibt. Dabei wird nichts über dich oder deine Dateien übertragen.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)

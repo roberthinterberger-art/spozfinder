@@ -298,6 +298,21 @@ final class AppState {
         sheet = .compare(left.activeTab.url, right.activeTab.url)
     }
 
+    // MARK: Updates
+
+    /// Menü „Nach Updates suchen …“: Fenster sofort zeigen, Ergebnis erscheint darin.
+    func checkForUpdates() {
+        Updater.shared.phase = .checking
+        sheet = .update
+        Task { await Updater.shared.check(manual: true) }
+    }
+
+    /// Beim Start: nur melden, wenn wirklich eine neue Version da ist und nichts anderes offen ist.
+    func checkForUpdatesIfDue() async {
+        try? await Task.sleep(for: .seconds(3))
+        if await Updater.shared.checkIfDue(), sheet == nil { sheet = .update }
+    }
+
     // MARK: Befehlspalette
 
     var paletteCommands: [PaletteCommand] {
@@ -327,6 +342,7 @@ final class AppState {
             .init(id: "reveal", title: "Im Finder zeigen", icon: "macwindow") { self.revealInFinder(self.selectionOrDirectory) },
             .init(id: "paste", title: "Einsetzen", icon: "doc.on.clipboard.fill", shortcut: "⌘V") { self.paste() },
             .init(id: "undo", title: "Letzten Vorgang widerrufen", icon: "arrow.uturn.backward") { self.fileOps.undoLast() },
+            .init(id: "update", title: "Nach Updates suchen", icon: "arrow.down.circle") { self.checkForUpdates() },
         ]
         for mode in ViewMode.allCases {
             c.append(.init(id: "view-\(mode.rawValue)", title: "Ansicht: \(mode.title)", icon: mode.icon) { self.activeTab.viewMode = mode })

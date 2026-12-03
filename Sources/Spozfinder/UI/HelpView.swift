@@ -547,7 +547,10 @@ enum HelpContent {
                 "**Shell** für das Terminal (Standard: `/bin/zsh`).",
                 "**Finder-Favoriten direkt lesen** – übernimmt Änderungen an den Finder-Favoriten automatisch (braucht *Festplattenvollzugriff*).",
                 "**Server-Zugänge:** wie lange die Freigabe per Mac-Passwort gilt (jedes Mal bis 4 Stunden).",
+                "**Automatisch nach Updates suchen** – einmal am Tag bei GitHub nachsehen (Standard: an).",
             ]),
+            .heading("Updates"),
+            .text("Gibt es eine neue Version, zeigt Spozfinder die Neuerungen. **Jetzt aktualisieren** lädt sie, prüft, dass sie mit demselben Zertifikat signiert ist, legt die alte App in den **Papierkorb** und startet neu. Selbst suchen: Menü *Spozfinder → Nach Updates suchen …* oder Befehlspalette (⌘K). Bei GitHub wird nur nach der neuesten Version gefragt, nichts über dich oder deine Dateien."),
         ]),
 
         HelpTopic(id: "troubleshooting", title: "Tipps & Probleme", icon: "wrench.and.screwdriver", blocks: [
@@ -561,6 +564,8 @@ enum HelpContent {
             .text("Kommt, wenn Spozfinder die Finder-Favoriten lesen will, aber keinen *Festplattenvollzugriff* hat. Entweder Spozfinder den Festplattenvollzugriff erlauben oder in den Einstellungen **Finder-Favoriten direkt lesen** ausschalten."),
             .heading("Claude Code startet nicht"),
             .text("Prüfen, ob Claude Code installiert ist: im Terminal `claude --version` eingeben. Fragt Claude nach einer Anmeldung, einmal `claude auth login` ausführen."),
+            .heading("Update klappt nicht"),
+            .text("Selbst gebaute Apps tauschen sich nicht selbst aus: neuen Stand holen und mit `scripts/build_app.sh` neu bauen. Liegt Spozfinder in einem Ordner, den du nicht ändern darfst, oder passt die Signatur nicht, die neue Version von Hand von der GitHub-Seite laden (Knopf *Downloadseite öffnen*)."),
             .heading("Etwas versehentlich gelöscht?"),
             .text("Spozfinder löscht nie endgültig – alles landet im **Papierkorb** (Seitenleiste → Orte → Papierkorb). Oder *Rückgängig* im Panel Vorgänge."),
         ]),

@@ -43,6 +43,7 @@ enum ActiveSheet: Identifiable {
     case compare(URL, URL)
     case textEditor(URL)
     case bridgeUpload(BridgeUpload)
+    case update
 
     var id: String {
         switch self {
@@ -54,6 +55,7 @@ enum ActiveSheet: Identifiable {
         case .compare(let a, let b): "cmp-\(a.path)-\(b.path)"
         case .textEditor(let u): "edit-\(u.path)"
         case .bridgeUpload(let r): "upload-\(r.id)"
+        case .update: "update"
         }
     }
 }

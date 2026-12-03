@@ -56,6 +56,8 @@ struct MainWindow: View {
         // Aufträge von anderen Apps (spozfinder://…, z. B. aus Bertfinity)
         .onChange(of: BridgeInbox.shared.revision) { app.handleBridgeRequests() }
         .onAppear { app.handleBridgeRequests() }
+        // Einmal am Tag bei GitHub nach einer neuen Version fragen (abschaltbar, siehe Updater)
+        .task { await app.checkForUpdatesIfDue() }
     }
 
     @ViewBuilder
@@ -69,6 +71,7 @@ struct MainWindow: View {
         case .compare(let a, let b): CompareView(left: a, right: b)
         case .textEditor(let url): TextEditorView(url: url)
         case .bridgeUpload(let r): BridgeUploadSheet(request: r)
+        case .update: UpdateSheet()
         }
     }
 
