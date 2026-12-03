@@ -16,6 +16,7 @@ Spozfinder ist ein Dateimanager für macOS nach dem Vorbild von Path Finder (Swi
 | Signatur-Zertifikat einmalig anlegen | `./scripts/setup_signing.sh` |
 | Finder-Favoriten übernehmen | `./scripts/sync_favorites.sh`, danach App neu starten |
 | Icon neu erzeugen | siehe README, Abschnitt „Icon“ |
+| Bildschirmfoto der App | `SPOZ_SNAPSHOT=/tmp/bild.png build/Spozfinder.app/Contents/MacOS/Spozfinder` (optional `SPOZ_SNAPSHOT_SELECT=/pfad/datei`, `SPOZ_SNAPSHOT_DELAY=4`), siehe `App/Snapshot.swift` |
 
 Es gibt keine Tests. Prüfen heißt: `swift build` ohne Fehler, dann die App bauen und die geänderte Funktion von Hand ausprobieren.
 
@@ -49,6 +50,11 @@ icon/           Vorlage für das Icon
 - **Server-Zugänge (`Features/Remote/`):** Passwörter nur im Schlüsselbund (Dienst „Spozfinder Server“), nie in UserDefaults, Dateien oder Programmargumenten. curl bekommt alles über `-K -` (Standardeingabe), sftp das Passwort über ein Askpass-Skript und eine Umgebungsvariable. Namen mit Zeilenumbrüchen werden abgelehnt (`rejectLineBreaks`), weil sie sonst Befehle einschleusen könnten. Externe Programme immer über `Process` mit Argument-Liste starten, nie über eine Shell.
 - **Bertfinity-Anbindung:** „Claude Code in Bertfinity“ öffnet über die Bundle-ID `com.bertfinity.app`; fehlt Bertfinity, startet Claude in Terminal.app.
 - **Signatur:** Das Zertifikat heißt „Spozfinder Signatur“ und wird auch von Spozfont benutzt. Nicht umbenennen, sonst verlieren beide Apps ihre macOS-Erlaubnisse.
+
+## Bildschirmfotos für README und Releases
+
+Die App fotografiert ihr eigenes Fenster (`App/Snapshot.swift`), dafür braucht es keine Erlaubnis zur Bildschirmaufnahme. Im Foto-Modus zeigt die Seitenleiste nur das Startvolume.
+Keine echten Nutzerordner fotografieren: einen Beispielordner wie `/Users/Shared/Beispiel` anlegen, die App mit eigener Bundle-ID starten (sonst erscheinen echte Favoriten und Lesezeichen) und `HOME` sowie `CFFIXED_USER_HOME` auf den Beispielordner setzen. Keine Ordner unter `/tmp` benutzen (Verweis auf `/private/tmp`, dann greift die Auswahl nicht, und der Pfad verrät den Benutzernamen). Quick-Look-Vorschauen bleiben auf solchen Fotos leer, also keine Datei auswählen, deren Vorschau man zeigen will.
 
 ## Nicht einchecken
 

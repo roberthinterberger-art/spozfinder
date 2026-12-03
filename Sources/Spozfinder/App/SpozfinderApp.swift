@@ -17,6 +17,7 @@ struct SpozfinderApp: App {
             MainWindow()
                 .environment(app)
                 .frame(minWidth: 900, minHeight: 560)
+                .task { await Snapshot.runIfRequested(app) }
         }
         .defaultSize(width: 1500, height: 900)
         .windowToolbarStyle(.unified)

@@ -2,7 +2,17 @@
 
 Ein Dateimanager für macOS nach dem Vorbild von Path Finder. Native SwiftUI/AppKit-App, macOS 14+.
 
-## Bauen & Starten
+![Spozfinder mit zwei Fensterhälften, Git-Markierungen und Inspector](docs/bildschirmfoto.png)
+
+## Herunterladen
+
+Die fertige App gibt es unter [Releases](https://github.com/roberthinterberger-art/spozfinder/releases): `Spozfinder.zip` laden, entpacken, `Spozfinder.app` in den Ordner „Programme“ ziehen.
+
+Spozfinder ist nicht bei Apple beglaubigt. Beim ersten Start blockiert macOS deshalb die App. Dann: *Systemeinstellungen › Datenschutz & Sicherheit* › ganz unten **Dennoch öffnen**. Das ist nur einmal nötig.
+
+Voraussetzung: macOS 14 (Sonoma) oder neuer.
+
+## Selbst bauen
 
 ```bash
 ./scripts/build_app.sh          # erzeugt build/Spozfinder.app
@@ -89,6 +99,21 @@ Auf einem anderen Mac mit Claude Code reicht:
 
 Voraussetzung: macOS 14 oder neuer und die Command Line Tools (`xcode-select --install`).
 
-## Lizenz
+## Datenschutz
 
-MIT, siehe [LICENSE](LICENSE). „Path Finder“ und „Finder“ sind Namen ihrer jeweiligen Inhaber; Spozfinder ist ein eigenständiges Projekt ohne Verbindung zu ihnen.
+Spozfinder sammelt keine Daten und schickt nichts ins Internet: keine Statistik, keine Konten, keine Werbung, keine automatischen Updates.
+Netzwerkverbindungen entstehen nur, wenn du selbst eine aufbaust: zu einem Server im Bereich „Server“ (FTP/SFTP) oder über Git und das Terminal.
+
+Was Spozfinder auf deinem Mac speichert:
+- Einstellungen, Lesezeichen und zuletzt besuchte Ordner in den macOS-Einstellungen der App (`local.spozfinder.app`)
+- Server-Zugänge in den Einstellungen, die **Passwörter nur im macOS-Schlüsselbund**
+- ein kleines Hilfsskript für SFTP in `~/Library/Application Support/Spozfinder/`
+
+## Wie es entstanden ist
+
+Spozfinder wurde von Robert Hinterberger mit [Claude Code](https://claude.com/claude-code) entwickelt, einem KI-Werkzeug von Anthropic. Ideen, Gestaltung und Tests kommen von Robert, große Teile des Codes von Claude. Die Datei [AGENTS.md](AGENTS.md) erklärt KI-Agenten, wie das Projekt aufgebaut ist.
+
+## Lizenz und Haftung
+
+
+MIT, siehe [LICENSE](LICENSE). Du darfst Spozfinder frei benutzen, ändern und weitergeben. Es ist ein kostenloses Hobbyprojekt ohne Gewähr: Spozfinder arbeitet mit deinen echten Dateien, also mach Sicherungen (z. B. Time Machine). „Path Finder“ und „Finder“ sind Namen ihrer jeweiligen Inhaber; Spozfinder ist ein eigenständiges Projekt ohne Verbindung zu ihnen.

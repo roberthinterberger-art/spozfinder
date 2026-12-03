@@ -120,8 +120,10 @@ struct SidebarView: View {
 
     static func mountedVolumes() -> [URL] {
         let keys: [URLResourceKey] = [.volumeIsBrowsableKey]
-        return (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? [])
+        let all = (FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? [])
             .filter { (try? $0.resourceValues(forKeys: Set(keys)))?.volumeIsBrowsable ?? true }
+        // Für Bildschirmfotos (Snapshot.swift) nur das Startvolume zeigen – keine fremden Laufwerksnamen.
+        return Snapshot.isActive ? all.filter { $0.path == "/" } : all
     }
 
     private func eject(_ url: URL) {
