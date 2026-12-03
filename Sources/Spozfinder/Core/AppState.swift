@@ -199,6 +199,18 @@ final class AppState {
         NSWorkspace.shared.open([dir], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
     }
 
+    /// Öffnet einen Ordner (oder eine Datei) in Bertfinity – dort startet Claude Code mit dem
+    /// Bertfinity-Team. Bei einer Datei öffnet Bertfinity ihren Ordner und fügt sie als @Verweis ein.
+    /// Ist Bertfinity nicht installiert, startet Claude Code wie bisher in Terminal.app.
+    func openInBertfinity(_ url: URL) {
+        if let bf = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.bertfinity.app") {
+            NSWorkspace.shared.open([url], withApplicationAt: bf, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+            openClaudeCode(at: isDir ? url : url.deletingLastPathComponent())
+        }
+    }
+
     /// Öffnet Terminal.app im Ordner und startet dort Claude Code (`claude`).
     /// Läuft über ein temporäres .command-Skript – so braucht Spozfinder keine Automations-Erlaubnis.
     /// Nach dem Beenden von Claude bleibt eine normale Shell im Ordner offen.
@@ -264,7 +276,7 @@ final class AppState {
             .init(id: "compare", title: "Vergleichen", icon: "rectangle.split.2x1") { self.compare() },
             .init(id: "terminal", title: "Terminal ein/aus", icon: "terminal", shortcut: "⌘J") { self.toggleBottom(.terminal) },
             .init(id: "terminalApp", title: "In Terminal.app öffnen", icon: "apple.terminal") { self.openTerminalApp(at: self.activeDirectory) },
-            .init(id: "claudeCode", title: "Claude Code im Terminal", icon: "sparkles") { self.openClaudeCode(at: self.activeDirectory) },
+            .init(id: "claudeCode", title: "Claude Code in Bertfinity", icon: "sparkles") { self.openInBertfinity(self.selectedURLs.first ?? self.activeDirectory) },
             .init(id: "dropStack", title: "Drop Stack ein/aus", icon: "tray.full", shortcut: "⌥⌘S") { self.toggleBottom(.dropStack) },
             .init(id: "ops", title: "Vorgänge anzeigen", icon: "arrow.triangle.2.circlepath") { self.toggleBottom(.operations) },
             .init(id: "hidden", title: "Unsichtbare Dateien ein/aus", icon: "eye", shortcut: "⇧⌘.") { self.activeTab.showHidden.toggle() },

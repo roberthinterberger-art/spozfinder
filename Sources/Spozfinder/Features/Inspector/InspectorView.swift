@@ -6,9 +6,32 @@ import UniformTypeIdentifiers
 struct InspectorView: View {
     @Environment(AppState.self) private var app
 
+    @AppStorage("insp.remote") private var remoteOpen = true
+
     var body: some View {
+        Group {
+            if remoteOpen {
+                // Server-Bereich unten, Grenze mit der Maus verschiebbar
+                VSplitView {
+                    selectionInfo.frame(minHeight: 120)
+                    RemotePanelView().frame(minHeight: 240, idealHeight: 340)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    selectionInfo
+                    Divider()
+                    RemotePanelView()
+                }
+            }
+        }
+        .onChange(of: app.selectedURLs) {
+            QuickLookPanel.shared.update(urls: app.selectedURLs)
+        }
+    }
+
+    private var selectionInfo: some View {
         let items = app.selectedItems
-        ScrollView {
+        return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if items.count > 1 {
                     MultiSelectionSummary(items: items)
@@ -20,9 +43,6 @@ struct InspectorView: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .onChange(of: app.selectedURLs) {
-            QuickLookPanel.shared.update(urls: app.selectedURLs)
         }
     }
 }
@@ -114,9 +134,15 @@ struct SingleItemInspector: View {
     @AppStorage("insp.hash") private var openHash = false
     @AppStorage("insp.preview") private var showPreview = true
 
+    /// Ordner bekommen keine große Vorschau – Quick Look zeigt dort nur ein riesiges Ordnersymbol.
+    private var isPlainFolder: Bool {
+        let v = try? url.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey])
+        return (v?.isDirectory ?? false) && !(v?.isPackage ?? false)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if showPreview {
+            if showPreview && !isPlainFolder {
                 QuickLookPreview(url: url)
                     .frame(height: 220)
                     .frame(maxWidth: .infinity)
@@ -133,10 +159,12 @@ struct SingleItemInspector: View {
                     Text(info?.kind ?? "").font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Button { showPreview.toggle() } label: {
-                    Image(systemName: showPreview ? "eye" : "eye.slash")
+                if !isPlainFolder {
+                    Button { showPreview.toggle() } label: {
+                        Image(systemName: showPreview ? "eye" : "eye.slash")
+                    }
+                    .buttonStyle(.plain).foregroundStyle(.secondary).help("Vorschau ein/aus")
                 }
-                .buttonStyle(.plain).foregroundStyle(.secondary).help("Vorschau ein/aus")
             }
 
             if let info {

@@ -148,7 +148,7 @@ enum HelpContent {
         ("Grundlagen", ["start", "window", "views", "navigation", "sidebar"]),
         ("Dateien", ["files", "copymove", "dropstack", "tags", "undo"]),
         ("Informationen", ["inspector", "quicklook", "diskusage"]),
-        ("Werkzeuge", ["search", "rename", "duplicates", "compare", "terminal", "claude", "git", "editor", "palette"]),
+        ("Werkzeuge", ["search", "rename", "duplicates", "compare", "remote", "terminal", "claude", "git", "editor", "palette"]),
         ("Referenz", ["shortcuts", "settings", "troubleshooting"]),
     ]
 
@@ -257,7 +257,7 @@ enum HelpContent {
                 "**Im Texteditor bearbeiten** – Textdateien direkt in Spozfinder.",
                 "**Komprimieren** (ZIP) und **Entpacken** (zip, tar, gz, bz2, xz).",
                 "**Pfad kopieren**, **Im Finder zeigen**, **Terminal hier öffnen**.",
-                "**Claude Code im Terminal** (bei Ordnern) – öffnet Terminal.app im Ordner und startet dort `claude`.",
+                "**Claude Code in Bertfinity** – öffnet den Ordner in Bertfinity und startet dort Claude; bei einer Datei wird ihr Ordner geöffnet und die Datei als @Verweis eingefügt.",
                 "**Zum Drop Stack hinzufügen**, **Tags**, **Vergleichen** (bei zwei Objekten).",
             ]),
             .text("Rechtsklick auf eine freie Fläche bietet: Neuer Ordner, Neue Datei, Einsetzen, Hier suchen, Speicherplatz-Analyse und mehr."),
@@ -326,6 +326,7 @@ enum HelpContent {
                 "**Medien:** Bildgröße, Kamera und Belichtung (EXIF), GPS; Dauer und Codecs bei Audio/Video; Seitenzahl bei PDFs; Zeilen/Wörter bei Text.",
                 "**Prüfsummen:** MD5, SHA-1, SHA-256 auf Knopfdruck.",
                 "Bei **Mehrfachauswahl:** Anzahl, Gesamtgröße, Arten.",
+                "Darunter der Bereich **Server** für FTP und SFTP (siehe *Server*).",
             ]),
         ]),
 
@@ -400,6 +401,28 @@ enum HelpContent {
             .text("Textdateien werden **nebeneinander** mit farbig markierten Unterschieden angezeigt (⌥⌘↑/↓ springt zum nächsten Unterschied). Andere Dateien werden per Prüfsumme als *identisch* oder *verschieden* erkannt."),
         ]),
 
+        HelpTopic(id: "remote", title: "Server (FTP/SFTP)", icon: "server.rack", blocks: [
+            .text("Unten im Inspector (**⌥⌘I**) liegt der Bereich **Server**. Damit lädst du Dateien auf deine Webseite oder einen anderen Server und holst sie wieder herunter – ohne eigenes FTP-Programm."),
+            .heading("Server anlegen"),
+            .bullets([
+                "**+** bzw. **Server hinzufügen …**: Name, Protokoll (**FTP**, **FTP mit TLS (FTPS)** oder **SFTP (SSH)**), Server, Port, Benutzer, Passwort und optional einen Startordner eintragen.",
+                "Das Passwort liegt im **macOS-Schlüsselbund**, nicht in Spozfinder. Bei SFTP ohne Passwort wird dein SSH-Schlüssel benutzt.",
+                "**Zertifikat nicht prüfen** (nur FTPS) nur einschalten, wenn der Webhoster es verlangt.",
+            ]),
+            .heading("Arbeiten"),
+            .bullets([
+                "**Verbinden**, dann mit Doppelklick durch die Ordner gehen.",
+                "**Hochladen:** links Dateien auswählen und auf *Hochladen* klicken – oder Dateien auf die Server-Liste ziehen.",
+                "**Laden:** Server-Dateien auswählen und in den gerade aktiven Ordner laden.",
+                "Rechtsklick: *Umbenennen*, *Neuer Ordner*, *Adresse kopieren*, *Löschen*. Achtung: Auf dem Server gibt es **keinen Papierkorb**.",
+            ]),
+            .heading("Schutz"),
+            .bullets([
+                "Bevor gespeicherte Server geöffnet oder bearbeitet werden, fragt macOS nach deinem **Mac-Passwort oder Touch ID**.",
+                "Wie lange die Freigabe gilt, stellst du in den Einstellungen ein. Nach einem Neustart von Spozfinder wird immer neu gefragt.",
+            ]),
+        ]),
+
         HelpTopic(id: "terminal", title: "Terminal", icon: "terminal", blocks: [
             .text("Ein **echtes Terminal** im unteren Panel (**⌘J**) – mit deiner Shell, Farben und Prompt."),
             .bullets([
@@ -416,9 +439,10 @@ enum HelpContent {
             .text("Startet **Claude Code** direkt in einem Ordner – ohne den Ordner erst ins Terminal zu ziehen und `claude` einzutippen."),
             .heading("So geht’s"),
             .bullets([
-                "**Rechtsklick auf einen Ordner** → **Claude Code im Terminal**: startet Claude in diesem Ordner.",
-                "**Rechtsklick auf eine freie Fläche** → **Claude Code im Terminal**: startet Claude im gerade geöffneten Ordner.",
-                "Oder über die **Befehlspalette** (⌘K): *Claude Code im Terminal*.",
+                "**Rechtsklick auf einen Ordner** → **Claude Code in Bertfinity**: öffnet den Ordner als Projekt in Bertfinity.",
+                "**Rechtsklick auf eine Datei** → **Claude Code in Bertfinity**: öffnet ihren Ordner und fügt die Datei als @Verweis bei Claude ein (noch nicht abgeschickt).",
+                "**Rechtsklick auf eine freie Fläche** → **Claude Code in Bertfinity**: öffnet den gerade angezeigten Ordner.",
+                "Oder über die **Befehlspalette** (⌘K): *Claude Code in Bertfinity*. Ist Bertfinity nicht installiert, startet Claude in Terminal.app.",
             ]),
             .heading("Was passiert"),
             .bullets([
@@ -519,6 +543,7 @@ enum HelpContent {
                 "**Ordnergrößen** in der Liste berechnen (kann bei großen Ordnern etwas dauern).",
                 "**Shell** für das Terminal (Standard: `/bin/zsh`).",
                 "**Finder-Favoriten direkt lesen** – übernimmt Änderungen an den Finder-Favoriten automatisch (braucht *Festplattenvollzugriff*).",
+                "**Server-Zugänge:** wie lange die Freigabe per Mac-Passwort gilt (jedes Mal bis 4 Stunden).",
             ]),
         ]),
 

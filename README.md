@@ -46,7 +46,9 @@ Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spoz
 | Stapel-Umbenennen | Verkettbare Regeln mit Live-Vorschau und Konfliktprüfung |
 | Duplikate | Größe → Teil-Hash → SHA-256, automatisch markieren |
 | Vergleichen | Ordner-Sync und Text-Diff nebeneinander |
+| Server | FTP, FTPS und SFTP im Inspector: hoch- und herunterladen, Passwörter im Schlüsselbund, Freigabe per Mac-Passwort/Touch ID |
 | Terminal | Echtes eingebettetes Terminal (PTY), synchron zum Ordner |
+| Claude Code | Rechtsklick „Claude Code in Bertfinity“; ohne Bertfinity startet Claude in Terminal.app |
 | Git | Branch, ahead/behind, Datei-Status-Badges |
 | Texteditor | Zeilennummern, Suchen, Encoding-Erkennung |
 | Befehlspalette | ⌘K: unscharfe Suche über alle Befehle, Pfade, Dateien |
@@ -70,6 +72,7 @@ Sources/Spozfinder/
     Inspector/  Inspector, Quick Look, Ordnergrößen, Speicheranalyse, Spaltenansicht
     Search/     Suche, Stapel-Umbenennen, Duplikate
     DevTools/   Git, Terminal, Vergleich, Editor, Befehlspalette
+    Remote/     Server-Bereich (FTP/FTPS über curl, SFTP über sftp)
 ```
 
 ## Verwandte Projekte
@@ -77,3 +80,15 @@ Sources/Spozfinder/
 Spozfont (Schriftverwaltung) lag früher als zweites Programm in diesem Paket und ist seit Dezember 2026 ein eigenes Projekt: `../Spozfont`.
 
 Für Agenten und Entwickler: siehe [AGENTS.md](AGENTS.md).
+
+## Mit Claude Code nachbauen
+
+Auf einem anderen Mac mit Claude Code reicht:
+
+> Hol dir https://github.com/roberthinterberger-art/spozfinder, lies AGENTS.md und bau die App.
+
+Voraussetzung: macOS 14 oder neuer und die Command Line Tools (`xcode-select --install`).
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE). „Path Finder“ und „Finder“ sind Namen ihrer jeweiligen Inhaber; Spozfinder ist ein eigenständiges Projekt ohne Verbindung zu ihnen.
