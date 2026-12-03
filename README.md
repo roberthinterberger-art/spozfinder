@@ -59,7 +59,7 @@ Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spoz
 | Server | FTP, FTPS und SFTP im Inspector: hoch- und herunterladen (auch per Ziehen in beide Richtungen, ohne .DS_Store), Passwörter im Schlüsselbund, Freigabe per Mac-Passwort/Touch ID |
 | Terminal | Echtes eingebettetes Terminal (PTY), synchron zum Ordner |
 | Claude Code | Rechtsklick „Claude Code in Bertfinity“; ohne Bertfinity startet Claude in Terminal.app |
-| Bertfinity | Bertfinity kann Ordner und Dateien in Spozfinder zeigen und Hochladen auf einen Server anstoßen (Spozfinder fragt immer nach, Passwörter bleiben hier) |
+| Bertfinity | Bertfinity kann Ordner und Dateien in Spozfinder zeigen und Hochladen auf einen Server anstoßen (Spozfinder fragt immer nach, Passwörter bleiben hier). Wenn du es beim Server erlaubst, darf Claude dort auch lesen, jedes Mal mit Touch ID |
 | Git | Branch, ahead/behind, Datei-Status-Badges |
 | Texteditor | Zeilennummern, Suchen, Encoding-Erkennung |
 | Befehlspalette | ⌘K: unscharfe Suche über alle Befehle, Pfade, Dateien |

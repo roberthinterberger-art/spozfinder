@@ -464,6 +464,8 @@ struct RemoteServerEditor: View {
                     Toggle("Zertifikat nicht prüfen", isOn: $server.allowInsecureTLS)
                         .help("Nötig bei manchen Webhostern, deren Zertifikat nicht zur Serveradresse passt")
                 }
+                Toggle("Claude darf lesen", isOn: $server.claudeMayRead)
+                    .help("Claude in Bertfinity darf Ordner auflisten und Dateien herunterladen – nie hochladen oder löschen. Jedes Mal mit Touch ID bzw. Mac-Passwort. Dateien mit Zugangsdaten (wp-config.php, .env, Schlüssel) bleiben gesperrt.")
             }
             .formStyle(.columns)
             Text("Das Passwort wird im macOS-Schlüsselbund gespeichert.")

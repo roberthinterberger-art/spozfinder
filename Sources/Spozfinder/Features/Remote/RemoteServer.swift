@@ -29,15 +29,33 @@ struct RemoteServer: Codable, Identifiable, Hashable, Sendable {
     var startPath = ""
     /// Nur FTPS: Zertifikat nicht prüfen (bei Webhostern mit Sammelzertifikat nötig)
     var allowInsecureTLS = false
+    /// Claude (Bertfinity) darf über `Spozfinder --server` lesen – jedes Mal mit Touch ID.
+    var claudeMayRead = false
 
     var displayName: String { name.isEmpty ? host : name }
+
+    init() {}
+
+    // Eigener Decoder, damit gespeicherte Server ohne neuere Felder weiter geladen werden.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+        proto = try c.decodeIfPresent(RemoteProtocol.self, forKey: .proto) ?? .sftp
+        host = try c.decodeIfPresent(String.self, forKey: .host) ?? ""
+        port = try c.decodeIfPresent(Int.self, forKey: .port) ?? proto.defaultPort
+        user = try c.decodeIfPresent(String.self, forKey: .user) ?? ""
+        startPath = try c.decodeIfPresent(String.self, forKey: .startPath) ?? ""
+        allowInsecureTLS = try c.decodeIfPresent(Bool.self, forKey: .allowInsecureTLS) ?? false
+        claudeMayRead = try c.decodeIfPresent(Bool.self, forKey: .claudeMayRead) ?? false
+    }
 }
 
 /// Liste der gespeicherten Server (UserDefaults) + Passwörter (Schlüsselbund).
 @MainActor @Observable
 final class RemoteServerStore {
     static let shared = RemoteServerStore()
-    private static let key = "remoteServers"
+    nonisolated static let key = "remoteServers"
 
     var servers: [RemoteServer] = []
 

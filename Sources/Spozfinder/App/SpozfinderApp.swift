@@ -10,6 +10,10 @@ struct SpozfinderApp: App {
         if CommandLine.arguments.contains("--sync-favorites") {
             exit(FinderFavorites.syncFromCommandLine())
         }
+        // Kommandozeilen-Modus: Lesezugriff auf Server für Claude (siehe RemoteCLI)
+        if CommandLine.arguments.contains("--server") {
+            RemoteCLI.runFromCommandLine()
+        }
     }
 
     var body: some Scene {
