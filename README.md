@@ -71,3 +71,9 @@ Sources/Spozfinder/
     Search/     Suche, Stapel-Umbenennen, Duplikate
     DevTools/   Git, Terminal, Vergleich, Editor, Befehlspalette
 ```
+
+## Verwandte Projekte
+
+Spozfont (Schriftverwaltung) lag früher als zweites Programm in diesem Paket und ist seit Dezember 2026 ein eigenes Projekt: `../Spozfont`.
+
+Für Agenten und Entwickler: siehe [AGENTS.md](AGENTS.md).

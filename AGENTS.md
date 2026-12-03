@@ -1,0 +1,56 @@
+# AGENTS.md – Spozfinder
+
+Anleitung für KI-Agenten und Entwickler, die an diesem Projekt arbeiten. Für Nutzer: [README.md](README.md).
+
+## Was das ist
+
+Spozfinder ist ein Dateimanager für macOS nach dem Vorbild von Path Finder (SwiftUI + AppKit, Swift 5.9, macOS 14+). Ein einziges ausführbares Swift-Paket-Ziel, keine externen Abhängigkeiten, kein Xcode-Projekt.
+
+## Befehle
+
+| Zweck | Befehl |
+|---|---|
+| Schnell prüfen, ob es kompiliert | `swift build` |
+| App bauen (Release, signiert) | `./scripts/build_app.sh` → `build/Spozfinder.app` |
+| Starten | `open build/Spozfinder.app` |
+| Signatur-Zertifikat einmalig anlegen | `./scripts/setup_signing.sh` |
+| Finder-Favoriten übernehmen | `./scripts/sync_favorites.sh`, danach App neu starten |
+| Icon neu erzeugen | siehe README, Abschnitt „Icon“ |
+
+Es gibt keine Tests. Prüfen heißt: `swift build` ohne Fehler, dann die App bauen und die geänderte Funktion von Hand ausprobieren.
+
+## Aufbau
+
+```
+Package.swift
+Sources/Spozfinder/
+  App/          Einstieg (SpozfinderApp.swift), Menüs und Tastenkürzel (AppCommands.swift)
+  Core/         AppState (zentrale Stelle für alle Aktionen), TabState/PaneState, FileItem,
+                Lesezeichen, Finder-Favoriten, StateCompat (@ViewState)
+  UI/           Hauptfenster, Seitenleiste, Pane, Liste, Symbole, Kontextmenü, Hilfe, Einstellungen
+  Features/
+    FileOps/    Vorgangs-Warteschlange, Zwischenablage, Drop Stack, Drag & Drop
+    Inspector/  Inspector, Quick Look, Ordnergrößen, Speicheranalyse, Spaltenansicht
+    Search/     Suche, Stapel-Umbenennen, Duplikate
+    DevTools/   Git, Terminal (PTY), Vergleich, Texteditor, Befehlspalette
+Resources/      AppIcon (wird ins App-Bundle kopiert)
+scripts/        build_app.sh, setup_signing.sh, sync_favorites.sh, make_icon.swift
+icon/           Vorlage für das Icon
+```
+
+## Regeln, die man kennen muss
+
+- **`@ViewState` statt `@State`.** Die Command Line Tools enthalten kein SwiftUI-Makro-Plugin. `@ViewState` ist in `Core/StateCompat.swift` definiert. Kein `@State`, kein `@Observable`-Makro, keine anderen Makros einführen, sonst bricht der Build ohne Xcode.
+- **Neue Aktionen laufen über `AppState`.** Menü, Kontextmenü, Tastenkürzel und Befehlspalette rufen dieselben Methoden dort auf. Neue Befehle auch in der Befehlspalette anbieten.
+- **Oberfläche ist Deutsch.** Alle sichtbaren Texte auf Deutsch, in einfacher Sprache. Neue Funktionen und Tastenkürzel in `UI/HelpView.swift` und in der README-Tabelle ergänzen.
+- **Dateien des Nutzers sind heilig.** Löschen nur in den Papierkorb, Dateioperationen über die Vorgangs-Warteschlange (mit Undo und Konflikt-Dialog), nie direkt überschreiben.
+- **Finder-Favoriten:** macOS verbietet normal gestarteten Apps, sie zu lesen. Deshalb gibt es die gespeicherte Kopie (`sync_favorites.sh`) oder den Weg über Festplattenvollzugriff. Nicht „reparieren“, indem man Sandbox oder Rechte umgeht.
+- **Signatur:** Das Zertifikat heißt „Spozfinder Signatur“ und wird auch von Spozfont benutzt. Nicht umbenennen, sonst verlieren beide Apps ihre macOS-Erlaubnisse.
+
+## Nicht einchecken
+
+`.build/`, `build/`, `.swiftpm/`, `*.iconset/` (stehen in `.gitignore`).
+
+## Verwandte Projekte
+
+- Spozfont (Schriftverwaltung), gleicher Aufbau und gleiche Signatur: `../Spozfont`
