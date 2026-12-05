@@ -1,12 +1,17 @@
 #!/bin/bash
-# Baut Spozfinder.app (Release) nach ./build/Spozfinder.app
+# Baut Spozfinder.app (Release, Universal: Apple-Chip + Intel) nach ./build/Spozfinder.app
+# Anderer Zielordner: SPOZ_BUILD_DIR=/pfad ./scripts/build_app.sh (z. B. für Releases,
+# damit die laufende App in ./build nicht ersetzt wird).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-swift build -c release --product Spozfinder
-APP=build/Spozfinder.app
+ARCHS=(--arch arm64 --arch x86_64)
+swift build -c release --product Spozfinder "${ARCHS[@]}"
+BIN="$(swift build -c release --product Spozfinder "${ARCHS[@]}" --show-bin-path)/Spozfinder"
+OUT="${SPOZ_BUILD_DIR:-build}"
+APP="$OUT/Spozfinder.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp .build/release/Spozfinder "$APP/Contents/MacOS/Spozfinder"
+cp "$BIN" "$APP/Contents/MacOS/Spozfinder"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Resources/de.lproj"
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -22,8 +27,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>local.spozfinder.app</string>
   <key>CFBundleExecutable</key><string>Spozfinder</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.3</string>
-  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>1.4</string>
+  <key>CFBundleVersion</key><string>5</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
@@ -55,4 +60,4 @@ else
   echo "         Einmalig ausführen: ./scripts/setup_signing.sh"
   codesign --force --deep -s - "$APP" >/dev/null 2>&1 || true
 fi
-echo "Fertig: $(pwd)/$APP"
+echo "Fertig: $(cd "$OUT" && pwd)/Spozfinder.app ($(lipo -archs "$APP/Contents/MacOS/Spozfinder"))"

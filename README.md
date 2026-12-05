@@ -10,12 +10,12 @@ Die fertige App gibt es unter [Releases](https://github.com/roberthinterberger-a
 
 Spozfinder ist nicht bei Apple beglaubigt. Beim ersten Start blockiert macOS deshalb die App. Dann: *Systemeinstellungen › Datenschutz & Sicherheit* › ganz unten **Dennoch öffnen**. Das ist nur einmal nötig.
 
-Voraussetzung: Mac mit Apple-Chip (M1 oder neuer) und macOS 14 (Sonoma) oder neuer. Für Intel-Macs selbst bauen (siehe unten).
+Voraussetzung: macOS 14 (Sonoma) oder neuer. Ab Version 1.4 läuft Spozfinder auf Macs mit Apple-Chip und mit Intel-Prozessor (Universal-App).
 
 ## Selbst bauen
 
 ```bash
-./scripts/build_app.sh          # erzeugt build/Spozfinder.app
+./scripts/build_app.sh          # erzeugt build/Spozfinder.app (Apple-Chip + Intel)
 open build/Spozfinder.app       # oder nach /Programme ziehen
 ```
 
