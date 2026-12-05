@@ -67,7 +67,7 @@ struct AboutView: View {
                 Button("Tastenkürzel") { helpTopic = "shortcuts"; openWindow(id: "help") }
             }
 
-            Text("© \(AppInfo.year) \(AppInfo.author). Alle Rechte vorbehalten.")
+            Text("© \(AppInfo.year) \(AppInfo.author). Freie Software unter der MIT-Lizenz.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
