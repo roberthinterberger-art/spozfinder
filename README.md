@@ -1,6 +1,6 @@
 # Spozfinder 🐦
 
-Ein Dateimanager für macOS nach dem Vorbild von Path Finder. Native SwiftUI/AppKit-App, macOS 14+.
+Ein Dateimanager für macOS. Native SwiftUI/AppKit-App, macOS 14+.
 
 ![Spozfinder mit zwei Fensterhälften, Git-Markierungen und Inspector](docs/bildschirmfoto.png)
 
@@ -106,7 +106,7 @@ Voraussetzung: macOS 14 oder neuer und die Command Line Tools (`xcode-select --i
 ## Datenschutz
 
 Spozfinder sammelt keine Daten: keine Statistik, keine Konten, keine Werbung.
-Einmal am Tag fragt Spozfinder bei GitHub nach, ob es eine neue Version gibt. Dabei wird nur die Versionsnummer abgerufen, nichts über dich oder deine Dateien übertragen. Abschalten: *Einstellungen › Updates*. Eine neue Version wird nur geladen, wenn du *Jetzt aktualisieren* klickst.
+Einmal am Tag fragt Spozfinder bei GitHub nach, ob es eine neue Version gibt. Dabei wird nur die Versionsnummer abgerufen, nichts über dich oder deine Dateien übertragen. Wie bei jedem Abruf einer Webseite sieht GitHub dabei deine IP-Adresse (siehe [GitHub-Datenschutzerklärung](https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement)). Abschalten: *Einstellungen › Updates*. Eine neue Version wird nur geladen, wenn du *Jetzt aktualisieren* klickst.
 Alle anderen Netzwerkverbindungen entstehen nur, wenn du selbst eine aufbaust: zu einem Server im Bereich „Server“ (FTP/SFTP) oder über Git und das Terminal.
 
 Was Spozfinder auf deinem Mac speichert:
@@ -121,4 +121,8 @@ Spozfinder wurde von Robert Hinterberger mit [Claude Code](https://claude.com/cl
 ## Lizenz und Haftung
 
 
-MIT, siehe [LICENSE](LICENSE). Du darfst Spozfinder frei benutzen, ändern und weitergeben. Es ist ein kostenloses Hobbyprojekt ohne Gewähr: Spozfinder arbeitet mit deinen echten Dateien, also mach Sicherungen (z. B. Time Machine). „Path Finder“ und „Finder“ sind Namen ihrer jeweiligen Inhaber; Spozfinder ist ein eigenständiges Projekt ohne Verbindung zu ihnen.
+MIT, siehe [LICENSE](LICENSE). Du darfst Spozfinder frei benutzen, ändern und weitergeben. Es ist ein kostenloses Hobbyprojekt ohne Gewähr: Spozfinder arbeitet mit deinen echten Dateien, also mach Sicherungen (z. B. Time Machine). 
+
+Finder, macOS und AirDrop sind Marken von Apple. Spozfinder ist ein unabhängiges Projekt und steht in keiner Verbindung zu Apple.
+
+Das App-Icon wurde mit ChatGPT erzeugt.

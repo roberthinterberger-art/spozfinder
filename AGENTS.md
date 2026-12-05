@@ -4,7 +4,7 @@ Anleitung für KI-Agenten und Entwickler, die an diesem Projekt arbeiten. Für N
 
 ## Was das ist
 
-Spozfinder ist ein Dateimanager für macOS nach dem Vorbild von Path Finder (SwiftUI + AppKit, Swift 5.9, macOS 14+). Ein einziges ausführbares Swift-Paket-Ziel, keine externen Abhängigkeiten, kein Xcode-Projekt.
+Spozfinder ist ein Dateimanager für macOS (SwiftUI + AppKit, Swift 5.9, macOS 14+). Ein einziges ausführbares Swift-Paket-Ziel, keine externen Abhängigkeiten, kein Xcode-Projekt.
 
 ## Befehle
 
