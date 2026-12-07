@@ -233,7 +233,12 @@ final class Updater {
         p.arguments = ["-c", "while /bin/kill -0 \"$1\" 2>/dev/null; do /bin/sleep 0.2; done; /usr/bin/open -n \"$2\"",
                        "spozfinder-update", String(ProcessInfo.processInfo.processIdentifier), app.path]
         try? p.run()
-        NSApp.terminate(nil)
+        // Mit einem offenen Sheet (das Update-Fenster selbst) lehnt AppKit „terminate“ still ab.
+        // Darum erst alle Sheets schließen, dann beenden. Notbremse: Die neue App liegt schon an
+        // ihrem Platz, ein hartes Beenden verliert also nichts.
+        for w in NSApp.windows { if let s = w.attachedSheet { w.endSheet(s) } }
+        DispatchQueue.main.async { NSApp.terminate(nil) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { exit(0) }
     }
 }
 
