@@ -141,11 +141,31 @@ final class TabState: Identifiable {
         if !q.isEmpty {
             list = list.filter { $0.name.localizedCaseInsensitiveContains(q) }
         }
-        list.sort(using: sortOrder)
+        list = Self.sorted(list, by: sortOrder)
         if foldersFirst {
             list = list.filter(\.isFolder) + list.filter { !$0.isFolder }
         }
         displayedItems = list
+    }
+
+    /// Schnellwege für Name, Datum und Größe: `sort(using:)` mit KeyPathComparator ist bei großen
+    /// Ordnern (20.000 Dateien) um ein Vielfaches langsamer als der direkte Vergleich und hält dabei
+    /// die Oberfläche an. Gleiches Ergebnis; `.localizedStandard` ist derselbe Vergleich wie im Finder.
+    private static func sorted(_ list: [FileItem], by order: [KeyPathComparator<FileItem>]) -> [FileItem] {
+        guard order.count == 1 else { return list.sorted(using: order) }
+        let forward = order[0].order == .forward
+        func by<T: Comparable>(_ key: (FileItem) -> T) -> [FileItem] {
+            forward ? list.sorted { key($0) < key($1) } : list.sorted { key($0) > key($1) }
+        }
+        switch order[0].keyPath {
+        case \FileItem.name:
+            let wanted: ComparisonResult = forward ? .orderedAscending : .orderedDescending
+            return list.sorted { $0.name.localizedStandardCompare($1.name) == wanted }
+        case \FileItem.modifiedSortKey: return by(\.modifiedSortKey)
+        case \FileItem.createdSortKey: return by(\.createdSortKey)
+        case \FileItem.sizeSortKey: return by(\.sizeSortKey)
+        default: return list.sorted(using: order)
+        }
     }
 }
 
