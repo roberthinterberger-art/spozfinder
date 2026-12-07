@@ -94,7 +94,7 @@ final class QuickLookPanel: NSResponder, QLPreviewPanelDataSource, QLPreviewPane
         case 49: // Leertaste
             panel.orderOut(nil)
             return true
-        case 123, 124 where urls.count > 1: // links/rechts: innerhalb einer Mehrfachauswahl blättern
+        case 123 where urls.count > 1, 124 where urls.count > 1: // links/rechts: innerhalb einer Mehrfachauswahl blättern
             if event.keyCode == 123 {
                 if panel.currentPreviewItemIndex > 0 { panel.currentPreviewItemIndex -= 1 }
             } else if panel.currentPreviewItemIndex < urls.count - 1 {
