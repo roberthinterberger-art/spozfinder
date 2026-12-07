@@ -15,7 +15,7 @@ struct FileListView: View {
 
     private var table: some View {
         Table(of: FileItem.self, selection: $tab.selection, sortOrder: $tab.sortOrder) {
-            TableColumn("Name", value: \.name, comparator: .localizedStandard) { item in
+            TableColumn("Name", value: \.name, comparator: .localizedStandard) { [tab] item in
                 if tab.renamingURL == item.url {
                     HStack(spacing: 6) {
                         Image(nsImage: IconCache.shared.icon(for: item.url))
@@ -92,7 +92,7 @@ struct FileListView: View {
             app.paste(into: tab.url)
         }
         .onDeleteCommand { if tab.renamingURL == nil { app.trash(tab.selectedItems.map(\.url)) } }
-        .onKeyPress(.space) {
+        .onKeyPress(.space) { [tab] in
             if tab.renamingURL != nil { return .ignored }
             QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url)) { [weak tab] in tab?.selectedItems.map(\.url) ?? [] }
             return .handled

@@ -33,7 +33,7 @@ final class RemoteSession {
         disconnect()
         self.server = server
         credentials = (server, RemoteServerStore.shared.password(for: server))
-        perform("Verbinde mit \(server.host) …") { c in
+        perform("Verbinde mit \(server.host) …") { [weak self] c in
             let home = try await c.homePath()
             let start = server.startPath.trimmingCharacters(in: .whitespaces)
             let target = start.isEmpty ? home : (start.hasPrefix("/") ? start : RemoteClient.join(home, start))
@@ -75,7 +75,7 @@ final class RemoteSession {
     func reload() { go(to: path, keepSelection: true) }
 
     func go(to target: String, keepSelection: Bool = false) {
-        perform("Lade Ordner …") { c in
+        perform("Lade Ordner …") { [weak self] c in
             let list = try await c.list(target)
             return { [weak self] in
                 guard let self else { return }
@@ -187,7 +187,7 @@ final class RemoteSession {
         if let msg = invalidName(name) { errorMessage = msg; return }
         let target = RemoteClient.join(path, name)
         let current = path
-        perform("Erstelle Ordner …") { c in
+        perform("Erstelle Ordner …") { [weak self] c in
             try await c.makeDirectory(target)
             let list = try await c.list(current)
             return { [weak self] in
@@ -205,7 +205,7 @@ final class RemoteSession {
         }
         let from = RemoteClient.join(path, entry.name), to = RemoteClient.join(path, newName)
         let current = path
-        perform("Benenne um …") { c in
+        perform("Benenne um …") { [weak self] c in
             try await c.rename(from, to: to)
             let list = try await c.list(current)
             return { [weak self] in

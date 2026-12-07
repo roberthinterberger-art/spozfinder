@@ -38,7 +38,7 @@ struct FileIconGridView: View {
                 .focusable()
                 .focusEffectDisabled()
                 .focused($focused)
-                .onKeyPress(.space) {
+                .onKeyPress(.space) { [tab] in
                     if tab.renamingURL != nil { return .ignored }
                     QuickLookPanel.shared.toggle(urls: tab.selectedItems.map(\.url)) { [weak tab] in tab?.selectedItems.map(\.url) ?? [] }
                     return .handled

@@ -97,7 +97,7 @@ struct ColumnBrowserView: View {
     private func columnView(_ column: ColumnModel, index: Int) -> some View {
         @Bindable var column = column
         List(selection: $column.selection) {
-            ForEach(column.items) { item in
+            ForEach(column.items) { [column, tab] item in
                 Group {
                     if tab.renamingURL == item.url {
                         HStack(spacing: 6) {
@@ -141,7 +141,7 @@ struct ColumnBrowserView: View {
         .onChange(of: column.selection) { selectionChanged(at: index) }
         .onKeyPress(.leftArrow) { tab.renamingURL != nil ? .ignored : moveLeft(from: index) }
         .onKeyPress(.rightArrow) { tab.renamingURL != nil ? .ignored : moveRight(from: index) }
-        .onKeyPress(.space) {
+        .onKeyPress(.space) { [tab] in
             if tab.renamingURL != nil { return .ignored }
             QuickLookPanel.shared.toggle(urls: Array(column.selection)) { [weak tab] in tab.map { Array($0.selection) } ?? [] }
             return .handled
