@@ -415,7 +415,7 @@ enum HelpContent {
                 "**Verbinden**, dann mit Doppelklick durch die Ordner gehen.",
                 "**Hochladen:** links Dateien auswählen und auf *Hochladen* klicken – oder Dateien auf die Server-Liste ziehen. Legst du sie direkt auf einen Server-Ordner, landen sie darin.",
                 "**Laden:** Server-Dateien auswählen und in den gerade aktiven Ordner laden – oder sie nach links in einen Ordner ziehen.",
-                "Mac-Hilfsdateien wie *.DS_Store* werden nicht mit hochgeladen.",
+                "Mac-Hilfsdateien wie *.DS_Store* und der Projektstand von Bertfinity (*.bertfinity*) werden nicht mit hochgeladen.",
                 "**Claude darf lesen:** Schaltest du das beim Server ein, kann Claude in Bertfinity dort Ordner ansehen und Dateien herunterladen – nie hochladen oder löschen. Jedes Mal fragt macOS nach Touch ID oder dem Mac-Passwort. Dateien mit Zugangsdaten (z. B. *wp-config.php*, *.env*, Schlüssel) bleiben gesperrt.",
                 "Rechtsklick: *Umbenennen*, *Neuer Ordner*, *Adresse kopieren*, *Löschen*. Achtung: Auf dem Server gibt es **keinen Papierkorb**.",
             ]),

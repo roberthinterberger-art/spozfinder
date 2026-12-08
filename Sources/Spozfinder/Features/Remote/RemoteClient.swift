@@ -145,9 +145,9 @@ struct RemoteClient: Sendable {
         }
     }
 
-    /// Mac-Verwaltungsdateien, die auf einem Server nichts zu suchen haben.
+    /// Mac-Verwaltungsdateien und der Projektstand von Bertfinity (.bertfinity), die auf einem Server nichts zu suchen haben.
     static func skipOnUpload(_ name: String) -> Bool {
-        name == ".DS_Store" || name.hasPrefix("._")
+        name == ".DS_Store" || name.hasPrefix("._") || name == ".bertfinity"
     }
 
     /// Baut die sftp-Befehle, um den Ordner `local` als `remote` hochzuladen.
