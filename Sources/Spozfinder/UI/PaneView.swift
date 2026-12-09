@@ -92,6 +92,7 @@ struct TabBar: View {
 }
 
 /// Klickbare Pfad-Brotkrumen; Doppelklick → Pfad eintippen.
+/// Jeder Ordner lässt sich wegziehen (z. B. ins Terminal, in eine andere App oder einen anderen Ordner).
 struct PathBar: View {
     @Environment(AppState.self) private var app
     let tab: TabState
@@ -141,6 +142,7 @@ struct PathBar: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                            .onDrag { FileDrag.provider(url) }
                             .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: url) }
                         }
                     }

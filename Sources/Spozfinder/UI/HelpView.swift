@@ -215,7 +215,7 @@ enum HelpContent {
                 "**Gehe zu Ordner:** ⇧⌘G – Pfad eintippen, `~` wird unterstützt.",
             ]),
             .heading("Pfadleiste"),
-            .text("Unter den Tabs steht der Pfad als klickbare Brotkrumen. **Doppelklick** oder der Stift rechts macht daraus ein Eingabefeld. Dateien kannst du direkt auf einen Pfadteil ziehen."),
+            .text("Unter den Tabs steht der Pfad als klickbare Brotkrumen. **Doppelklick** oder der Stift rechts macht daraus ein Eingabefeld. Dateien kannst du direkt auf einen Pfadteil ziehen, und jeden Ordner der Pfadleiste kannst du auch wegziehen, z. B. ins Terminal oder in eine andere App."),
             .heading("Schnellzugriff"),
             .shortcuts([
                 HelpShortcut(keys: "⇧⌘H", action: "Benutzerordner"),

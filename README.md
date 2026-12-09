@@ -45,7 +45,7 @@ Einmalig `./scripts/setup_signing.sh` ausführen. Es legt das Zertifikat „Spoz
 
 | Bereich | Was es kann |
 |---|---|
-| Browser | Zwei Fensterhälften, Tabs, Liste/Symbole/Spalten, Pfadleiste (klick- und editierbar), Verlauf, Filter, unsichtbare Dateien, Ordner zuerst, Auto-Refresh |
+| Browser | Zwei Fensterhälften, Tabs, Liste/Symbole/Spalten, Pfadleiste (klick-, zieh- und editierbar), Verlauf, Filter, unsichtbare Dateien, Ordner zuerst, Auto-Refresh |
 | Seitenleiste | Favoriten, AirDrop, Lesezeichen (Ordner hineinziehen), Geräte mit Auswerfen, zuletzt besucht |
 | AirDrop | Rechtsklick „Mit AirDrop senden …“ oder Dateien auf „AirDrop“ in der Seitenleiste ziehen; Klick darauf öffnet das AirDrop-Fenster des Finders |
 | Dateioperationen | Kopieren/Bewegen im Hintergrund mit Fortschritt, Konflikt-Dialog, Undo, Duplizieren, ZIP packen/entpacken, Drag & Drop, ⌘C/⌘X/⌘V |
