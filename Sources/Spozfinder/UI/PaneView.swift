@@ -133,15 +133,14 @@ struct PathBar: View {
                             if idx > 0 {
                                 Image(systemName: "chevron.right").font(.system(size: 8)).foregroundStyle(.tertiary)
                             }
-                            Button { tab.navigate(to: url) } label: {
-                                HStack(spacing: 3) {
-                                    Image(nsImage: IconCache.shared.icon(for: url)).resizable().frame(width: 14, height: 14)
-                                    Text(url.displayName).font(.callout)
-                                }
-                                .padding(.horizontal, 4).padding(.vertical, 2)
-                                .contentShape(Rectangle())
+                            // Kein Button: der schluckt die Mausbewegung, dann startet kein Ziehen.
+                            HStack(spacing: 3) {
+                                Image(nsImage: IconCache.shared.icon(for: url)).resizable().frame(width: 14, height: 14)
+                                Text(url.displayName).font(.callout)
                             }
-                            .buttonStyle(.plain)
+                            .padding(.horizontal, 4).padding(.vertical, 2)
+                            .contentShape(Rectangle())
+                            .onTapGesture { tab.navigate(to: url) }
                             .onDrag { FileDrag.provider(url) }
                             .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: url) }
                         }
