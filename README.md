@@ -121,7 +121,7 @@ Spozfinder wurde von Robert Hinterberger mit [Claude Code](https://claude.com/cl
 ## Lizenz und Haftung
 
 
-MIT, siehe [LICENSE](LICENSE). Du darfst Spozfinder frei benutzen, ändern und weitergeben. Es ist ein kostenloses Hobbyprojekt ohne Gewähr: Spozfinder arbeitet mit deinen echten Dateien, also mach Sicherungen (z. B. Time Machine). 
+Spozfinder ist kostenlos und bleibt es. Jeder darf es nutzen, auch beruflich und in Firmen, und für sich anpassen. Nicht erlaubt ist, Spozfinder oder eine umgebaute Fassung als eigenes, konkurrierendes Produkt anzubieten, zu verkaufen oder unter anderem Namen zu verbreiten. Rechtlich gilt die [PolyForm Shield License 1.0.0](LICENSE); früher veröffentlichte Versionen bleiben unter MIT. Name und App-Symbol sind gesondert geschützt. Es ist ein kostenloses Hobbyprojekt ohne Gewähr: Spozfinder arbeitet mit deinen echten Dateien, also mach Sicherungen (z. B. Time Machine). 
 
 Finder, macOS und AirDrop sind Marken von Apple. Spozfinder ist ein unabhängiges Projekt und steht in keiner Verbindung zu Apple.
 

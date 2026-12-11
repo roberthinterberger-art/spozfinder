@@ -67,7 +67,7 @@ struct AboutView: View {
                 Button("Tastenkürzel") { helpTopic = "shortcuts"; openWindow(id: "help") }
             }
 
-            Text("© \(AppInfo.year) \(AppInfo.author). Freie Software unter der MIT-Lizenz.")
+            Text("© \(AppInfo.year) \(AppInfo.author). Kostenlos nutzbar, auch beruflich; nicht weiterverkaufen (PolyForm Shield 1.0.0).")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
