@@ -124,9 +124,6 @@ struct ColumnBrowserView: View {
                 }
                     .tag(item.url)
                     .itemProvider { FileDrag.provider(item.url) }
-                    .dropDestination(for: URL.self) { urls, _ in
-                        app.handleDrop(urls, into: item.isFolder ? item.url : column.url)
-                    }
             }
         }
         .listStyle(.inset)
@@ -137,7 +134,6 @@ struct ColumnBrowserView: View {
             app.activeSide = side
             app.open(Array(urls), in: tab)
         }
-        .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: column.url) }
         .onChange(of: column.selection) { selectionChanged(at: index) }
         .onKeyPress(.leftArrow) { tab.renamingURL != nil ? .ignored : moveLeft(from: index) }
         .onKeyPress(.rightArrow) { tab.renamingURL != nil ? .ignored : moveRight(from: index) }
@@ -159,7 +155,8 @@ struct ColumnBrowserView: View {
         .onPasteCommand(of: [.fileURL]) { _ in app.paste(into: column.url) }
         .onDeleteCommand { if tab.renamingURL == nil { app.trash(Array(column.selection)) } }
         .overlay {
-            RemoteDropCatcher(app: app, fallback: column.url, items: { [weak column] in column?.items ?? [] })
+            // Nimmt alles Abgelegte an. Kein dropDestination an List oder Zeilen: stürzt in SwiftUI ab.
+            TableDropCatcher(app: app, fallback: column.url, items: { [weak column] in column?.items ?? [] })
         }
         .overlay {
             if column.loaded && column.items.isEmpty {

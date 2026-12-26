@@ -7,9 +7,10 @@ struct FileListView: View {
     @AppStorage("calculateFolderSizes") private var calcFolderSizes = false
 
     var body: some View {
-        // Server-Einträge nimmt eine AppKit-Fläche ÜBER der Tabelle an (siehe RemoteDropCatcher).
+        // Alles Abgelegte nimmt eine AppKit-Fläche ÜBER der Tabelle an (siehe TableDropCatcher).
+        // Kein dropDestination an Table oder TableRow: stürzt in SwiftUI ab.
         table.overlay {
-            RemoteDropCatcher(app: app, fallback: tab.url, items: { [weak tab] in tab?.displayedItems ?? [] })
+            TableDropCatcher(app: app, fallback: tab.url, items: { [weak tab] in tab?.displayedItems ?? [] })
         }
     }
 
@@ -65,9 +66,6 @@ struct FileListView: View {
             ForEach(tab.displayedItems) { item in
                 TableRow(item)
                     .itemProvider { FileDrag.provider(item.url) }
-                    .dropDestination(for: URL.self) { urls in
-                        _ = app.handleDrop(urls, into: item.isFolder ? item.url : tab.url)
-                    }
             }
         }
         .contextMenu(forSelectionType: URL.self) { urls in
@@ -105,7 +103,6 @@ struct FileListView: View {
             tab.renamingURL = u
             return .handled
         }
-        .dropDestination(for: URL.self) { urls, _ in app.handleDrop(urls, into: tab.url) }
         .overlay {
             if tab.displayedItems.isEmpty && !tab.isLoading {
                 Text(tab.filterText.isEmpty ? "Leerer Ordner" : "Keine Treffer")

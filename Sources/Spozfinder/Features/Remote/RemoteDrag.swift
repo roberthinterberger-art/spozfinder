@@ -3,12 +3,9 @@ import UniformTypeIdentifiers
 
 /// Ziehen vom Server-Bereich nach links.
 ///
-/// Server-Einträge reisen mit einem eigenen Typ statt als `public.url`. Grund: SwiftUI-Tabellen
-/// (`Table`, `List`) mit `dropDestination(for: URL.self)` stürzen ab, wenn eine Zeile aus einer
-/// ANDEREN SwiftUI-Tabelle darübergezogen wird („Index out of range“ in
-/// `AppKitOutlineTableCoordinator.validateDrop`, Crash-Reports 2026-12-03 20:17/20:18).
-/// Mit eigenem Typ beachten diese Tabellen das Ziehen gar nicht. Angenommen wird es von
-/// `.remoteDrop(into:)` an Ordnerzellen und an Behältern UM die Tabellen.
+/// Server-Einträge reisen mit einem eigenen Typ statt als `public.url`, damit andere Ablageziele
+/// sie nicht für Dateien halten. Angenommen werden sie von `.remoteDrop(into:)` (Symbole,
+/// Seitenleiste) und von `TableDropCatcher` (Liste, Spalten).
 enum RemoteDrag {
     static let type = UTType(exportedAs: "local.spozfinder.remote-item")
 
@@ -81,7 +78,7 @@ extension View {
 // MARK: - Ablagefläche über Tabellen
 
 extension RemoteDrag {
-    /// Läuft gerade ein Ziehen aus dem Server-Bereich? Nur dann fängt `RemoteDropCatcher` Maus-Treffer ab.
+    /// Läuft gerade ein Ziehen aus dem Server-Bereich? Nur dann fängt `TableDropCatcher` Maus-Treffer ab.
     @MainActor static var active = false
     @MainActor private static var watch: Timer?
 
@@ -97,11 +94,14 @@ extension RemoteDrag {
     }
 }
 
-/// Liegt als Overlay über einer SwiftUI-`Table`/`List`. Die Tabelle selbst (NSTableView) würde ein
-/// Server-Ziehen schlucken, ohne es weiterzugeben; und `dropDestination` direkt an der Tabelle stürzt ab.
-/// Diese Fläche nimmt nur `RemoteDrag.type` an, sucht die Zeile unter dem Zeiger selbst heraus und
-/// lässt Klicks durch, solange kein Server-Ziehen läuft.
-struct RemoteDropCatcher: NSViewRepresentable {
+/// Liegt als Overlay über einer SwiftUI-`Table`/`List` und nimmt dort ALLES Abgelegte an: Dateien
+/// (aus Spozfinder, Finder, anderen Apps) und Server-Einträge.
+///
+/// Grund: `dropDestination` an Table, TableRow oder List stürzt in SwiftUI ab („Index out of range“ in
+/// `AppKitOutlineTableCoordinator.validateDrop`, Crash-Reports 2026-12-03 und 2026-12-26). SwiftUI greift
+/// dort ungeprüft auf eine Zeile zu, die es in den Daten nicht (mehr) gibt.
+/// Diese Fläche sucht die Zeile unter dem Zeiger selbst heraus und lässt Klicks durch.
+struct TableDropCatcher: NSViewRepresentable {
     let app: AppState
     /// Ordner, in den abgelegt wird, wenn nicht auf einen Unterordner gezielt wird
     let fallback: URL
@@ -110,7 +110,7 @@ struct RemoteDropCatcher: NSViewRepresentable {
 
     func makeNSView(context: Context) -> CatcherView {
         let v = CatcherView()
-        v.registerForDraggedTypes([NSPasteboard.PasteboardType(RemoteDrag.type.identifier)])
+        v.registerForDraggedTypes([.fileURL, NSPasteboard.PasteboardType(RemoteDrag.type.identifier)])
         return v
     }
 
@@ -152,15 +152,51 @@ struct RemoteDropCatcher: NSViewRepresentable {
             guard let t = table(at: p) else { return (fallback, nil) }
             let row = t.row(at: t.convert(p, from: nil))
             let list = items()
-            guard row >= 0, row < list.count, list[row].isFolder else { return (fallback, nil) }
+            // Zeigt die Tabelle noch einen alten Stand, wäre die Zeile womöglich ein anderer Ordner.
+            guard t.numberOfRows == list.count, row >= 0, row < list.count, list[row].isFolder else { return (fallback, nil) }
             let rect = convert(t.rect(ofRow: row), from: t).intersection(bounds)
             return (list[row].url, rect)
         }
 
         private func update(_ info: NSDraggingInfo) -> NSDragOperation {
+            autoscroll(info)
             guard let (_, rect) = target(for: info) else { return [] }
-            if rect != highlight { highlight = rect; needsDisplay = true }
-            return .copy
+            let mask = info.draggingSourceOperationMask
+            let isRemote = info.draggingPasteboard.availableType(from: [Self.remoteType]) != nil
+            let operation: NSDragOperation = isRemote ? .copy
+                : [.generic, .move, .copy].first { mask.contains($0) } ?? []
+            let shown = operation.isEmpty ? nil : rect
+            if shown != highlight { highlight = shown; needsDisplay = true }
+            return operation
+        }
+
+        /// Am oberen und unteren Rand weiterblättern (macht sonst die Tabelle selbst).
+        private func autoscroll(_ info: NSDraggingInfo) {
+            guard let t = table(at: info.draggingLocation), let scroll = t.enclosingScrollView else { return }
+            let clip = scroll.contentView
+            let visible = t.visibleRect
+            let y = t.convert(info.draggingLocation, from: nil).y
+            let edge: CGFloat = 20
+            let step: CGFloat = y < visible.minY + edge ? -8 : (y > visible.maxY - edge ? 8 : 0)
+            guard step != 0 else { return }
+            var b = clip.bounds
+            b.origin.y += step
+            let origin = clip.constrainBoundsRect(b).origin
+            guard origin != clip.bounds.origin else { return }
+            clip.scroll(to: origin)
+            scroll.reflectScrolledClipView(clip)
+        }
+
+        private static let remoteType = NSPasteboard.PasteboardType(RemoteDrag.type.identifier)
+
+        /// Dateien aus der Zieh-Ablage. SwiftUIs eigene Einträge können leer sein, `FileDrag` schreibt
+        /// die Pfade deshalb zusätzlich hinein → leere und doppelte weglassen.
+        private func fileURLs(_ pb: NSPasteboard) -> [URL] {
+            let found = pb.readObjects(forClasses: [NSURL.self],
+                                       options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            var seen = Set<String>()
+            return found.map { ($0 as NSURL).filePathURL ?? $0 }
+                .filter { $0.isFileURL && $0.path.hasPrefix("/") && seen.insert($0.standardizedFileURL.path).inserted }
         }
 
         override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation { update(sender) }
@@ -170,15 +206,13 @@ struct RemoteDropCatcher: NSViewRepresentable {
 
         override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
             defer { highlight = nil; needsDisplay = true; RemoteDrag.active = false }
-            guard let app, let (dest, _) = target(for: sender),
-                  let pbItems = sender.draggingPasteboard.pasteboardItems else { return false }
-            let type = NSPasteboard.PasteboardType(RemoteDrag.type.identifier)
-            let urls = pbItems.compactMap { $0.data(forType: type) }
+            guard let app, let (dest, _) = target(for: sender) else { return false }
+            let pb = sender.draggingPasteboard
+            let remote = (pb.pasteboardItems ?? []).compactMap { $0.data(forType: Self.remoteType) }
                 .compactMap { String(data: $0, encoding: .utf8) }
                 .compactMap { URL(string: $0) }
-            guard !urls.isEmpty else { return false }
-            _ = app.handleDrop(urls, into: dest)
-            return true
+            let urls = remote.isEmpty ? fileURLs(pb) : remote
+            return !urls.isEmpty && app.handleDrop(urls, into: dest)
         }
 
         override func draw(_ dirtyRect: NSRect) {

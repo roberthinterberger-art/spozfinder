@@ -45,6 +45,7 @@ icon/           Vorlage für das Icon
 ## Regeln, die man kennen muss
 
 - **`@ViewState` statt `@State`.** Die Command Line Tools enthalten kein SwiftUI-Makro-Plugin. `@ViewState` ist in `Core/StateCompat.swift` definiert. Kein `@State`, kein `@Observable`-Makro, keine anderen Makros einführen, sonst bricht der Build ohne Xcode.
+- **Kein `dropDestination` an `Table`, `TableRow` oder `List` mit Dateien.** SwiftUI stürzt dort beim Darüberziehen ab („Index out of range“ in `validateDrop`). Ablegen nimmt `TableDropCatcher` (`Features/Remote/RemoteDrag.swift`) an, der als Fläche über der Tabelle liegt.
 - **Neue Aktionen laufen über `AppState`.** Menü, Kontextmenü, Tastenkürzel und Befehlspalette rufen dieselben Methoden dort auf. Neue Befehle auch in der Befehlspalette anbieten.
 - **Oberfläche ist Deutsch.** Alle sichtbaren Texte auf Deutsch, in einfacher Sprache. Neue Funktionen und Tastenkürzel in `UI/HelpView.swift` und in der README-Tabelle ergänzen.
 - **Dateien des Nutzers sind heilig.** Löschen nur in den Papierkorb, Dateioperationen über die Vorgangs-Warteschlange (mit Undo und Konflikt-Dialog), nie direkt überschreiben.
